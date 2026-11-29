@@ -27,6 +27,8 @@ input[type=text],input[type=email],input[type=number],select{font:inherit;paddin
 .slider .pct{width:46px;padding:4px;text-align:right}
 input[type=range]{width:100%;accent-color:var(--acc)}
 .tablewrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
+/* Measurement's tables run their full length (owner, 29 Nov 2026: bandsize was row 11 of the $15 table and sat below the box's own inner scroll on a phone) */
+#results .tablewrap{max-height:none}
 /* Measurement on a phone (owner, 6 Nov 2026: "the font is very large and table hard to read"):
    smaller type, tighter cells, the combo name pinned on the left while the rest scrolls, and
    the bookkeeping columns (rank, slates, contests, in, back) folded away under 640px */
