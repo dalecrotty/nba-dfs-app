@@ -202,8 +202,10 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
       <h2>Measurement <span class="small mute">how each method would have done on paper</span></h2>
       <p class="small mute" style="margin:0 0 6px">Every method built on paper for each settled $2 Mini and $15 tournament, and placed in the real field. Profit is shown; it does not decide a method.</p>
       <details class="small mute" style="margin:0 0 8px"><summary>How this is graded</summary><p style="margin:6px 0 0">After the games (5pm Sydney, catch-up 8:30pm), for every settled $2 Mini and $15 tournament (guaranteed prize pools, multi and single game; no double ups, triple ups or 6-player contests), 67 mixes are built the tested way (chalk teams at the first tip; bulk swaps before later tips in multi-game; captain ×1.5 in single game) and placed in the real field: all 66 mixes of DC/BM/RW in 10% steps, plus the even split 33/33/33, plus the <b>fitted blend</b>: the mix that was most accurate on that slate size's earlier slates (the even split until 3 of them). <b>Accuracy</b> = each mix's average miss in DraftStars points on the players every source carries; it settles far sooner than ROI. ROI = money back ÷ money in − 1. $15 contests decide; nothing is adopted under 40 slates of a size.</p></details>
-      <div class="row small"><span>Dates (US):</span><select id="mdates"><option value="all">All dates</option><option value="last">Latest night</option><option value="7">Last 7 nights</option></select></div>
+      <div class="row small"><span>Dates (US):</span><select id="mdates"><option value="all">All dates</option><option value="last">Latest night</option><option value="7">Last 7 nights</option><option value="custom">Custom range…</option></select>
+        <span id="mcustom" class="hide"><input type="date" id="mfrom" style="width:auto" aria-label="From"> to <input type="date" id="mto" style="width:auto" aria-label="To"></span></div>
       <div class="row small"><span>Slate size:</span><button class="mk sz on" data-b="all">All</button><button class="mk sz" data-b="single">Single game</button><button class="mk sz" data-b="2">2 games</button><button class="mk sz" data-b="3-4">3–4 games</button><button class="mk sz" data-b="5-8">5–8 games</button><button class="mk sz" data-b="9+">9+ games</button></div>
+      <div class="row small"><span>Exact slate:</span><select id="mgames" style="width:auto;max-width:100%" title="One slate size exactly, such as every 5-game slate"><option value="0">Any number of games</option></select></div>
       <div class="row small"><span>Teams per contest:</span><button class="mk nq" data-n="15">15</button><button class="mk nq" data-n="10">10</button><button class="mk nq" data-n="5">5</button><button class="mk nq" data-n="1">1</button><label class="chk">or <input id="nteams" type="number" min="1" max="15" value="10" style="width:60px"></label><label class="chk"><input id="allmixes" type="checkbox"> show all 67 mixes</label></div>
       <div id="results">Open this tab to load.</div>
     </div>
@@ -308,7 +310,7 @@ async function attachLines(s) {
 // Measurement's two reads come from the dfs-measure function (owner, 27 Nov 2026: the slate sizes single / 2 / 3-4 / 5-8 / 9+)
 const MEASURE_API = "https://gpupsgkyyldqyfemtjml.supabase.co/functions/v1/dfs-measure";
 async function api(path, opts = {}) {
-  const r = await fetch((/^\/(results|pnl)(\?|$)/.test(path) ? MEASURE_API : API) + "/api" + path, { ...opts, headers: { ...(opts.headers || {}), "x-app-pin": store.get("dfs_pin") || "", "x-app-user": store.get("dfs_name") || "Dale", "content-type": "application/json" } });
+  const r = await fetch((/^\/(results|pnl|bestteam)(\?|$)/.test(path) ? MEASURE_API : API) + "/api" + path, { ...opts, headers: { ...(opts.headers || {}), "x-app-pin": store.get("dfs_pin") || "", "x-app-user": store.get("dfs_name") || "Dale", "content-type": "application/json" } });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && j.reason === "bad_pin") { store.set("dfs_pin", null); refreshSession(); }
   if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
@@ -1211,18 +1213,35 @@ async function loadMeasure() {
       const last = dates[0];
       if (pick === "last") return [last, last];
       if (pick === "7") { const d = new Date(last + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 6); return [d.toISOString().slice(0, 10), last]; }
+      // a custom range (owner, 30 Nov 2026: "Custom date range"): both ends inclusive; one end alone means that night
+      if (pick === "custom") { const a = $("mfrom").value || $("mto").value, b = $("mto").value || $("mfrom").value; return a ? (a <= b ? [a, b] : [b, a]) : null; }
       return [pick, pick];
     };
+    $("mcustom").classList.toggle("hide", pick !== "custom");
+    // an exact slate size (owner, 30 Nov 2026: "Select actual slate size from dropdown (5 game slate specifically)")
+    const games = +$("mgames").value || 0;
+    const qsOf = (g) => { const q = []; if (g) q.push(`from=${g[0]}&to=${g[1]}`); if (games) q.push(`games=${games}`); return q.length ? "?" + q.join("&") : ""; };
     let rg = range(S.measureDates || []);
-    let r = await api("/results" + (rg ? `?from=${rg[0]}&to=${rg[1]}` : ""));
+    let r = await api("/results" + qsOf(rg));
     const dates = [...new Set((r.slates || []).map((z) => z.slate_date))].sort().reverse();
-    if (pick !== "all" && !S.measureDates) { S.measureDates = dates; rg = range(dates); if (rg) r = await api(`/results?from=${rg[0]}&to=${rg[1]}`); }
+    if (pick !== "all" && !S.measureDates) { S.measureDates = dates; rg = range(dates); if (rg) r = await api("/results" + qsOf(rg)); }
     S.measureDates = dates;
+    if (pick === "custom" && !$("mfrom").value && !$("mto").value && dates.length) { $("mfrom").min = $("mto").min = dates[dates.length - 1]; $("mfrom").max = $("mto").max = dates[0]; }
+    {
+      const by = {};
+      for (const z of r.slates || []) if (z.bucket !== "single") by[z.n_games] = (by[z.n_games] || 0) + 1;
+      const want = ["0", ...Object.keys(by).sort((a, b) => a - b)], sel = $("mgames");
+      if ([...sel.options].map((o) => o.value).join() !== want.join()) {
+        sel.innerHTML = `<option value="0">Any number of games</option>` + want.slice(1).map((g) => `<option value="${g}">${g} games (${by[g]} slate${by[g] > 1 ? "s" : ""})</option>`).join("");
+        sel.value = want.includes(String(games)) ? String(games) : "0";
+      }
+    }
+    r.games = games;
     {
       const sel = $("mdates");
-      const want = ["all", "last", "7", ...dates];
+      const want = ["all", "last", "7", "custom", ...dates];
       if ([...sel.options].map((o) => o.value).join() !== want.join()) {
-        sel.innerHTML = `<option value="all">All dates</option><option value="last">Latest night${dates[0] ? " (" + dates[0] + ")" : ""}</option><option value="7">Last 7 nights</option>`
+        sel.innerHTML = `<option value="all">All dates</option><option value="last">Latest night${dates[0] ? " (" + dates[0] + ")" : ""}</option><option value="7">Last 7 nights</option><option value="custom">Custom range…</option>`
           + dates.map((d) => `<option value="${d}">${d}</option>`).join("");
         sel.value = want.includes(pick) ? pick : "all";
       }
@@ -1234,7 +1253,7 @@ async function loadMeasure() {
     const curMix = [t.dc, t.bm, t.rw].map((x) => Math.round(100 * x / tot)).join("/");
     let html = "", detail = "";
     const x = Math.max(1, Math.min(15, +$("nteams").value || 10)); markNq();
-    const size = S.measureSize || "all";
+    const size = games ? (games <= 2 ? "2" : games <= 4 ? "3-4" : games <= 8 ? "5-8" : "9+") : (S.measureSize || "all");
     document.querySelectorAll(".sz").forEach((b) => b.classList.toggle("on", b.dataset.b === size));
     // the owner's brackets (27 Nov 2026: "Measurement needs to be Single, two-game, 3-4, 5-8, 9+")
     const SIZES = { single: "Single game", "2": "2 games", "3-4": "3–4 games", "5-8": "5–8 games", "9+": "9+ games" };
@@ -1287,7 +1306,7 @@ async function loadMeasure() {
       detail += `<p class="small mute">The rule was written down before this view existed (24 Oct 2026); it comes from the 2024-26 history (F23), not yet tested. The live season is its test: $15 decides, 40+ slates.</p>`;
     }
     // the graded slates, newest first: date, games, size, contests, players compared
-    const sl = (r.slates || []).filter((z) => (size === "all" || z.bucket === size) && inRange(z.slate_date));
+    const sl = (r.slates || []).filter((z) => (size === "all" || z.bucket === size) && (!games || (z.bucket !== "single" && +z.n_games === games)) && inRange(z.slate_date));
     detail += `<h2 style="margin-top:12px">Slates graded <span class="small mute">${sl.length}</span></h2>`;
     if (!sl.length) detail += `<p class="mute small">None yet${size === "all" ? "" : " of this size"}.</p>`;
     else {
@@ -1333,7 +1352,7 @@ async function loadMeasure() {
         if (m.best && (!z.best || parseInt(m.best) < parseInt(z.best))) z.best = m.best;
       }
       const rows = Object.values(sum).map((m) => ({ ...m, slates: Object.values(m.sl).reduce((a, b) => a + b, 0), roi: m.cost ? m.won / m.cost - 1 : null })).sort((a, b) => (b.roi ?? -9) - (a.roi ?? -9));
-      if (fee === 15) html += `<h2 style="margin-top:16px">${single ? "Single game (captain)" : "Multi-game" + (size === "all" ? "" : ", " + SIZES[size])} ROI <span class="small mute">${period}</span></h2>`;
+      if (fee === 15) html += `<h2 style="margin-top:16px">${single ? "Single game (captain)" : "Multi-game" + (games ? `, ${games}-game slates` : size === "all" ? "" : ", " + SIZES[size])} ROI <span class="small mute">${period}</span></h2>`;
       html += all ? `<h3 style="margin-top:8px">Every contest, every fee <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest, pooled at $1 an entry; more data, not the deciding line</span></h3>`
         : `<h3 style="margin-top:8px">$${fee} contests${fee === 15 ? " (decide)" : ""} <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest, $${fee * x} a contest</span></h3>`;
       // only contests that allowed x teams per person count (owner, 20 Oct 2026)
@@ -1389,7 +1408,7 @@ async function loadMeasure() {
       try {
         let cost = 0, won = 0; const nights = {};
         for (const fee of [15, 2]) {
-          const qs = new URLSearchParams({ mix: el.dataset.mix, k: String(x), single: el.dataset.single, fee: String(fee), size });
+          const qs = new URLSearchParams({ mix: el.dataset.mix, k: String(x), single: el.dataset.single, fee: String(fee), size, ...(games ? { games: String(games) } : {}) });
           if (rg) { qs.set("from", rg[0]); qs.set("to", rg[1]); }
           for (const n of (await api("/pnl?" + qs)).nights || []) { cost += n.cost; won += n.won; nights[n.date] = (nights[n.date] || 0) + n.won - n.cost; }
         }
@@ -1405,7 +1424,7 @@ async function loadMeasure() {
         const series = await Promise.all(OV.filter(([mix]) => box.dataset.single === "0" || !["studs", "studcore", "props8"].includes(mix)).map(async ([mix, label, color]) => {
           const by = {};
           for (const fee of [15, 2]) {
-            const qs = new URLSearchParams({ mix, k: String(x), single: box.dataset.single, fee: String(fee), size });
+            const qs = new URLSearchParams({ mix, k: String(x), single: box.dataset.single, fee: String(fee), size, ...(games ? { games: String(games) } : {}) });
             if (rg) { qs.set("from", rg[0]); qs.set("to", rg[1]); }
             for (const n of (await api("/pnl?" + qs)).nights || []) {
               const z = by[n.date] || (by[n.date] = { date: n.date, cost: 0, won: 0, contests: 0, profited: 0 });
@@ -1431,18 +1450,65 @@ async function loadMeasure() {
       const box = document.createElement("div"); box.className = "pnlbox"; box.dataset.mix = tr.dataset.mix;
       box.innerHTML = `<div class="pnl mute small">Loading…</div>`;
       wrap.after(box);
-      const qs = new URLSearchParams({ mix: tr.dataset.mix, k: String(x), single: tr.dataset.single, fee: tr.dataset.fee, size });
+      const qs = new URLSearchParams({ mix: tr.dataset.mix, k: String(x), single: tr.dataset.single, fee: tr.dataset.fee, size, ...(games ? { games: String(games) } : {}) });
       if (rg) { qs.set("from", rg[0]); qs.set("to", rg[1]); }
       try { box.innerHTML = pnlChart((await api("/pnl?" + qs)).nights, tr.dataset.mix, +tr.dataset.fee, x); }
       catch (e) { box.innerHTML = `<span class="bad">${e.message}</span>`; }
     });
     // "use": set the sliders to a combo (shares in 10% steps; the even split is a third each)
+    // the best team (owner, 30 Nov 2026: "when looking at 'last night' or a specific slate, show the best performing team
+    // as a pop up box or something along those lines. Name, price, score"): one to three nights, over every method
+    if (rg && (Date.parse(rg[1]) - Date.parse(rg[0])) / 864e5 <= 2) {
+      const host = document.createElement("div");
+      $("results").prepend(host);
+      api("/bestteam?" + new URLSearchParams({ from: rg[0], to: rg[1], k: String(x), size, ...(games ? { games: String(games) } : {}) })).then((bt) => {
+        const L = (bt.slates || []).filter((z) => (z.players || []).length);
+        if (!L.length) return;
+        const what = (z) => (z.single ? "Single game" : `${z.n_games}-game slate`) + (rg[0] === rg[1] ? "" : ` · ${z.slate_date}`);
+        host.innerHTML = `<div class="card" style="border-color:var(--ok)"><h2>Best team <span class="small mute">${period} · the top score among every method's first ${x} team${x > 1 ? "s" : ""}</span></h2>`
+          + L.map((z, i) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span><b>${what(z)}</b>: <b class="ok">${z.score.toFixed(1)}</b> points <span class="small mute">${methodWords(z.mix)}</span></span><button class="mk bteam" data-i="${i}">Show team</button></div>`).join("") + `</div>`;
+        host.querySelectorAll(".bteam").forEach((b) => b.onclick = () => showBestTeam(L[+b.dataset.i], what(L[+b.dataset.i]), x));
+      }).catch(() => {});
+    }
     document.querySelectorAll(".usemix").forEach((b) => b.onclick = () => {
       setMix(...b.dataset.mix.split("/").map((v) => +v));
       try { renderPlayers(); renderRapid(); } catch (_) { /* no contest loaded yet */ }
       loadMeasure();
     });
   } catch (e) { $("results").innerHTML = `<span class="bad">${e.message}</span>`; }
+}
+
+// the best team's pop-up: each player's name, price and score, then where it would have finished
+const METHOD_WORDS = { fit23: "the 2-3 games model", fit46b: "the 4-6 games model", fit46: "the first 4-6 games model", fit7b: "the 7+ games model", fit7: "the first 7+ games model",
+  fitsize: "the slate-size model", bandsize: "the band setup", band7: "the band 7+ model", halfbl: "Half props, blowouts down", halfnb: "Half props, no blowout cut", half4: "Half props, differ by 4",
+  propscal: "Props calibrated", propsstar: "Props calibrated + star cover", props: "Raw props", props50: "Half props", props8: "Raw props, max 8 of 10", paper1: "the research build",
+  studcore: "the Stud method", studs: "the stud stack", fitted: "the most accurate blend", sghalf: "Single game: half props", sgclose: "Single game: half props, close games",
+  high3: "the highest of the three sources", upside3: "the even split plus half the sources' gap", median3: "the middle of the three sources", low3: "the lowest of the three sources" };
+const methodWords = (m) => /^\d+\/\d+\/\d+$/.test(m) ? `the ${m} DC/BM/RW mix` : METHOD_WORDS[m] || m;
+function showBestTeam(z, what, x) {
+  let d = $("teamdlg");
+  if (!d) {
+    d = document.createElement("dialog"); d.id = "teamdlg";
+    d.style.cssText = "border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);color:var(--ink);width:min(440px,92vw);max-height:86vh;overflow:auto";
+    document.body.appendChild(d);
+    d.addEventListener("click", (e) => { if (e.target === d || e.target.closest(".dlgclose")) d.close(); });
+  }
+  const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+  const P = z.players || [], price = P.reduce((t, p) => t + +p.salary, 0);
+  const mixWord = methodWords(z.mix);
+  d.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0">Best team <span class="small mute">${what}</span></h2><button class="mk dlgclose" aria-label="Close">Close</button></div>
+    <p style="margin:8px 0;font-size:16px"><b class="ok">${(+z.score).toFixed(1)}</b> points · $${price.toLocaleString()}</p>
+    <p class="small mute" style="margin:0 0 8px">Team ${z.team} of ${mixWord}${z.same > 1 ? `, also built by ${z.same - 1} other method${z.same > 2 ? "s" : ""}` : ""}. DraftStars' settled scores.</p>
+    <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Player</th><th class="l">Pos</th><th>Price</th><th>Score</th></tr></thead><tbody>`
+    + P.map((p) => `<tr><td class="l" style="white-space:normal"><b>${p.name}</b>${p.cap ? ' <span class="pill">captain ×1.5</span>' : ""} <span class="small mute">${p.team || ""}</span></td><td class="l">${p.pos || ""}</td><td>$${(+p.salary).toLocaleString()}</td><td><b>${(+p.score).toFixed(1)}</b></td></tr>`).join("")
+    + `<tr><td class="l"><b>Team</b></td><td></td><td><b>$${price.toLocaleString()}</b></td><td><b>${(+z.score).toFixed(1)}</b></td></tr></tbody></table></div>`
+    + (z.contests || []).map((c) => `<p class="small" style="margin:8px 0 0"><b>$${+c.fee}</b> ${c.name}: ${c.place ? `would have placed <b>${ord(+c.place)}</b> of ${(+c.entries).toLocaleString()}` : `outside this contest's team limit`}${c.top != null ? `. The winner scored ${(+c.top).toFixed(1)}.` : "."}</p>`).join("");
+  if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  // the page can be wider than the phone (the tab row), so centre on what is actually on screen
+  const vv = window.visualViewport, vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight;
+  const w = Math.min(440, vw - 16);
+  d.style.margin = "0"; d.style.width = w + "px"; d.style.maxHeight = (vh - 32) + "px";
+  d.style.left = ((vv ? vv.offsetLeft : 0) + (vw - w) / 2) + "px"; d.style.top = ((vv ? vv.offsetTop : 0) + 16) + "px";
 }
 
 // What the results say (owner, 4 Nov 2026: "what is going well? And why? What is not going
@@ -1459,7 +1525,7 @@ function insights(r, x, size, single) {
   const ACC = (mix) => { const z = acc[mix]; return z && z.n ? { mae: z.mae / z.n, bias: z.bias / z.n, slates: z.slates } : null; };
   const title = single ? "Single game" : "Multi-game";
   const slates = Math.max(0, ...rows.map((m) => m.slates)) && buckets.reduce((t, b) => t + Math.max(0, ...rows.filter((m) => m.bucket === b).map((m) => m.slates)), 0);
-  if (!rows.length) return `<div class="card"><h2>${title}: what the results say</h2><p class="mute">Nothing graded at ${x} teams yet${size === "all" ? "" : " for this slate size"}.</p></div>`;
+  if (!rows.length) return `<div class="card"><h2>${title}: summary</h2><p class="mute">Nothing graded at ${x} teams yet${size === "all" ? "" : " for this slate size"}.</p></div>`;
   const pct = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
   const usd = (v) => (v >= 0 ? "+$" : "−$") + Math.abs(v).toFixed(0);
   const C = { propscal: "Props, calibrated", studcore: "Stud method (studs + value core)", studs: "Stud stack (close top-total game)", props: "Props (bookmaker lines only)", "33/33/33": "Even split of DC, BM and RW", fitted: "Most accurate blend (fitted)",
@@ -1498,7 +1564,7 @@ function insights(r, x, size, single) {
     const z = rows.filter((m) => m.mix === PRIM[b] && m.bucket === b && +m.fee === fee).reduce((t, m) => ({ cost: t.cost + m.cost, won: t.won + m.won, contests: t.contests + m.contests }), { cost: 0, won: 0, contests: 0 });
     return z.cost ? `<b class="${z.won >= z.cost ? "ok" : "bad"}">${pct(z.won / z.cost - 1)}</b> <span class="small mute">${z.contests}</span>` : `<span class="mute">—</span>`;
   };
-  const sumRows = buckets.map((b) => `<tr><td class="l" style="white-space:normal"><span class="small mute">${BN[b]}</span><br><b>★ ${PNAME[PRIM[b]]}</b>${b === "2" || b === "9+" ? " †" : ""}</td><td>${feeCell(b, 15)}</td><td>${feeCell(b, 2)}</td></tr>`).join("");
+  const sumRows = buckets.map((b) => `<tr><td class="l" style="white-space:normal"><span class="small mute">${r.games && b !== "single" ? r.games + "-game slates" : BN[b]}</span><br><b>★ ${PNAME[PRIM[b]]}</b>${b === "2" || b === "9+" ? " †" : ""}</td><td>${feeCell(b, 15)}</td><td>${feeCell(b, 2)}</td></tr>`).join("");
   const dagger = buckets.some((b) => b === "2" || b === "9+") ? " † Includes the nights the model was fitted on, graded the generous way: overstated." : "";
   return `<div class="card" style="border-color:var(--acc)"><h2>${title}: summary <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest · ${slates} slate${slates === 1 ? "" : "s"} graded</span></h2>
     <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Primary method</th><th>$15</th><th>$2</th></tr></thead><tbody>${sumRows}</tbody></table></div>
@@ -1638,10 +1704,11 @@ async function loadResults() {
   } catch (e) { $("actual").innerHTML = `<span class="bad">${e.message}</span>`; }
 }
 
-$("allmixes").onchange = loadMeasure; $("nteams").onchange = loadMeasure; $("mdates").onchange = loadMeasure;
+$("allmixes").onchange = loadMeasure; $("nteams").onchange = loadMeasure; $("mdates").onchange = loadMeasure; $("mgames").onchange = loadMeasure;
+$("mfrom").onchange = () => { if ($("mdates").value === "custom") loadMeasure(); }; $("mto").onchange = $("mfrom").onchange;
 // one-tap team counts (owner, 19 Oct 2026: "entering 15 teams vs entering 10 teams")
 document.querySelectorAll(".nq").forEach((b) => b.onclick = () => { $("nteams").value = b.dataset.n; loadMeasure(); });
-document.querySelectorAll(".sz").forEach((b) => b.onclick = () => { S.measureSize = b.dataset.b; loadMeasure(); });
+document.querySelectorAll(".sz").forEach((b) => b.onclick = () => { S.measureSize = b.dataset.b; $("mgames").value = "0"; loadMeasure(); });
 function markNq() { document.querySelectorAll(".nq").forEach((b) => b.classList.toggle("on", b.dataset.n === String(+$("nteams").value))); }
 
 // ── swaps ───────────────────────────────────────────────────────────────
