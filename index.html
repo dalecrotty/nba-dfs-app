@@ -1398,7 +1398,7 @@ async function loadMeasure() {
     // running-profit overview chart is gone (owner, 4 Nov 2026: "Remove this shit graph");
     // tapping a row still opens that combo's own profit night by night
     const progsShown = size === "all" ? [false, true] : [size === "single"];
-    $("results").innerHTML = progsShown.map((sg) => insights(r, x, size, sg)).join("") + html
+    $("results").innerHTML = progsShown.map((sg) => insights(r, x, size, sg)).join("") + `<div id="trendbox"></div>` + html
       + `<details class="card" style="margin-top:14px"><summary><b>More detail</b> <span class="small mute">best combo by slate size, the where-to-play rule, accuracy, slates graded</span></summary>${detail}</details>`;
     // one chart per programme: props calibrated, the even split and Drop Coverage alone,
     // both fees summed night by night
@@ -1456,6 +1456,18 @@ async function loadMeasure() {
       catch (e) { box.innerHTML = `<span class="bad">${e.message}</span>`; }
     });
     // "use": set the sliders to a combo (shares in 10% steps; the even split is a third each)
+    // trending (owner, 30 Nov 2026: "a 'trending' section of methods that have the highest ROI last 7 days relevant to the
+    // slate range selected, as well as the methods that have the highest profit %"): the last seven graded nights, the
+    // slate size or exact size chosen above, x teams a contest
+    if (dates.length) {
+      const d7 = new Date(dates[0] + "T12:00:00Z"); d7.setUTCDate(d7.getUTCDate() - 6);
+      const span = [d7.toISOString().slice(0, 10), dates[0]];
+      const same = rg && rg[0] === span[0] && rg[1] === span[1];
+      (same ? Promise.resolve(r) : api("/results" + qsOf(span))).then((r7) => {
+        const box = $("trendbox");
+        if (box) box.innerHTML = progsShown.map((sg) => trending(r7, x, size, sg, span, games)).join("");
+      }).catch(() => {});
+    }
     // the best team (owner, 30 Nov 2026: "when looking at 'last night' or a specific slate, show the best performing team
     // as a pop up box or something along those lines. Name, price, score"): one to three nights, over every method
     if (rg && (Date.parse(rg[1]) - Date.parse(rg[0])) / 864e5 <= 2) {
@@ -1476,6 +1488,33 @@ async function loadMeasure() {
       loadMeasure();
     });
   } catch (e) { $("results").innerHTML = `<span class="bad">${e.message}</span>`; }
+}
+
+// Trending: the named methods (the 66 slider mixes are left out) ranked two ways over the last seven graded nights,
+// the $15 and the $2 together: return, and the share of contests that got back more than they cost
+function trending(r7, x, size, single, span, games) {
+  const buckets = single ? ["single"] : ["2", "3-4", "5-8", "9+"].filter((b) => size === "all" || b === size);
+  const agg = {};
+  for (const m of r7.mixes || []) {
+    if (!!m.single !== single || +m.k !== x || !buckets.includes(m.bucket)) continue;
+    if (/^\d+\/\d+\/\d+$/.test(m.mix) && m.mix !== "33/33/33") continue;
+    const z = agg[m.mix] || (agg[m.mix] = { mix: m.mix, cost: 0, won: 0, contests: 0, profited: 0 });
+    z.cost += m.cost; z.won += m.won; z.contests += m.contests; z.profited += m.profited || 0;
+  }
+  const L = Object.values(agg).filter((z) => z.cost > 0 && z.contests > 0).map((z) => ({ ...z, roi: z.won / z.cost - 1, pp: z.profited / z.contests }));
+  const what = single ? "Single game" : games ? `${games}-game slates` : size === "all" ? "Multi-game, every size" : { "2": "2-game slates", "3-4": "3–4 game slates", "5-8": "5–8 game slates", "9+": "9+ game slates" }[size];
+  const head = `<div class="card"><h2>Trending: ${what} <span class="small mute">last 7 nights (${span[0]} to ${span[1]}) · ${x} team${x > 1 ? "s" : ""} per contest · $15 and $2 together</span></h2>`;
+  if (!L.length) return head + `<p class="mute">Nothing graded in the last 7 nights${size === "all" && !games ? "" : " for this slate size"}.</p></div>`;
+  const prim = buckets.length === 1 ? { single: "sghalf", "2": "fit23", "3-4": "propsstar", "5-8": "halfbl", "9+": "fit7b" }[buckets[0]] : null;
+  const name = (z) => { const w = z.mix === "33/33/33" ? "Even split of the three sources" : methodWords(z.mix).replace(/^the /, ""); return (z.mix === prim ? "★ " : "") + w.charAt(0).toUpperCase() + w.slice(1); };
+  const pct = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
+  const row = (z) => `<tr><td class="l" style="white-space:normal"><b>${name(z)}</b></td><td><b class="${z.roi >= 0 ? "ok" : "bad"}">${pct(z.roi)}</b></td><td>${Math.round(100 * z.pp)}% <span class="small mute">${z.profited} of ${z.contests}</span></td></tr>`;
+  const table = (title, rows) => `<h3 style="margin:10px 0 4px">${title}</h3><div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Method</th><th>ROI</th><th>in profit</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>`;
+  const byRoi = [...L].sort((a, b) => b.roi - a.roi || b.contests - a.contests).slice(0, 5);
+  const byPp = [...L].sort((a, b) => b.pp - a.pp || b.roi - a.roi).slice(0, 5);
+  const most = Math.max(0, ...L.map((z) => z.contests));
+  return head + table("Highest return", byRoi) + table("Most often in profit", byPp)
+    + `<p class="small mute" style="margin:6px 0 0">In profit = contests that got back more than they cost. ${L.length} named methods ranked; the slider mixes are left out${prim ? "; ★ is this size's primary method" : ""}. A week is ${most} contest${most === 1 ? "" : "s"} at most: a hot run, not proof.</p></div>`;
 }
 
 // the best team's pop-up: each player's name, price and score, then where it would have finished
