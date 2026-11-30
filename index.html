@@ -138,6 +138,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
         <label class="chk" style="flex:1 1 100%;min-width:0;max-width:100%;margin-right:0" title="How the teams are built. Pick one; everything under Settings is set for you.">Method <select id="method" style="flex:1 1 0;min-width:0;width:0"></select></label>
         <label class="chk">Teams <input id="nlu" type="number" min="1" max="50" value="10" style="width:70px"></label>
       </div>
+      <p id="primaryline" class="small" style="margin:6px 0 0"></p>
       <p id="methodline" class="small" style="margin:6px 0 0"></p>
       <p id="sgline" class="small" style="margin:6px 0 0"></p>
       <p id="fitline" class="small" style="margin:6px 0 0"></p>
@@ -474,7 +475,7 @@ async function loadSlate(quiet, stay) {
       // first time in a bracket: 3-4 games start on Props calibrated + star cover; 2 games and 9+ games on the slate-size
       // model (fit23 and fit7b; 2 games: owner, 28 Nov 2026 AEDT, "on face value it's not even close", amendment 108)
       const saved = store.get("method_" + br);
-      applyMethod([...$("method").options].some((o) => o.value === saved && !o.disabled) ? saved : kind === "single" ? "sghalf" : br === "multi34s" ? "propsstar" : br === "multi9" || br === "multi2f" ? "fit" : "propscal");
+      applyMethod([...$("method").options].some((o) => o.value === saved && !o.disabled) ? saved : primaryMethod());
     } else { renderPlayers(); renderMethodLine(); }
     fillBuildPick(s.builds);
     document.querySelectorAll(".tab").forEach((b) => b.disabled = false);
@@ -985,16 +986,33 @@ function bracketKey() {
   const g = (S.slate && S.slate.games || []).length;
   return g <= 2 ? "multi2f" : g <= 4 ? "multi34s" : g <= 8 ? "multi" : "multi9";
 }
+// the primary method of each slate size (owner, 30 Nov 2026: "based on the default for each slate size we've set out,
+// please mark that as the primary method"; docs/METHOD.md section 3): marked and listed first, and the line under
+// the Method says when another one is chosen
+const PRIMARY = { single: "sghalf", multi2f: "fit", multi34s: "propsstar", multi: "halfbl", multi9: "fit" };
+const BRACKET_WORDS = { single: "single-game slates", multi2f: "2-game slates", multi34s: "3-4 game slates", multi: "5-8 game slates", multi9: "9+ game slates" };
+function primaryMethod() { return PRIMARY[bracketKey()]; }
+function methodName(k) { return k === "fit" ? FIT_NAME[{ multi2f: "fit23", multi9: "fit7b" }[bracketKey()] || fitChoice()] : METHODS[k].name; }
 function fillMethods() {
-  const kind = methodKind(), g = (S.slate && S.slate.games || []).length;
+  const kind = methodKind(), g = (S.slate && S.slate.games || []).length, prim = primaryMethod();
   // every method is listed; the ones for the other kind of contest are greyed out, so nothing goes missing
   // (owner, 16 Nov 2026: "Where is single slate method?" with a multi-game contest loaded)
   const other = kind === "single" ? "multi-game contests only" : "load a single-game contest";
-  $("method").innerHTML = Object.entries(METHODS).sort(([, a], [, b]) => (b[kind] ? 1 : 0) - (a[kind] ? 1 : 0)).map(([k, m]) => m[kind]
-    ? `<option value="${k}">${k === "fit" ? `${FIT_NAME[fitChoice()]} (this slate: ${g} games)` : m.name}</option>`
+  const rank = ([k, m]) => (k === prim ? 2 : 0) + (m[kind] ? 1 : 0);
+  $("method").innerHTML = Object.entries(METHODS).sort((a, b) => rank(b) - rank(a)).map(([k, m]) => m[kind]
+    ? `<option value="${k}">${k === prim ? "★ " : ""}${k === "fit" ? `${FIT_NAME[fitChoice()]} (this slate: ${g} games)` : m.name}${k === prim ? " · primary" : ""}</option>`
     : `<option value="${k}" disabled>${k === "fit" ? "Slate-size model" : m.name} (${other})</option>`).join("");
 }
+function renderPrimaryLine() {
+  const el = $("primaryline"), prim = primaryMethod(), words = BRACKET_WORDS[bracketKey()];
+  if (!el || !S.slate || !prim) { if (el) el.textContent = ""; return; }
+  const on = $("method").value === prim && (prim !== "fit" || $("fitpick").value === "auto");
+  el.innerHTML = on ? `<span class="ok">★ Primary method for ${words}.</span>`
+    : `<span class="warn">Not the primary method.</span> Primary for ${words}: <b>${methodName(prim)}</b>. <button id="useprimary" style="padding:2px 10px;margin-left:4px">Use primary</button>`;
+  if (!on) $("useprimary").onclick = () => applyMethod(prim);
+}
 function renderMethodLine() {
+  renderPrimaryLine();
   const m = METHODS[$("method").value];
   $("methodline").textContent = m ? m.line + ($("method").value === "halfbl" ? blowoutLine() : "") : "";
   const w = weights(), pm = { off: "no bookmaker props", cal: "props calibrated", raw: "props raw", half: "half props", halfbl: "half props, blowouts down 5%" }[$("propsmode").value];
@@ -1031,6 +1049,7 @@ for (const id of ["even", "dconly", "propscal"]) $(id).addEventListener("click",
 // another size's model is still the slate-size method
 $("fitpick").addEventListener("change", () => {
   if ($("fitmode").checked && $("method").value === "fit") { const c = FIT[fitChoice()]; $("mindiff").value = c.d; $("maxteam").value = c.mpt || $("maxteam").value; $("maxexp").value = c.cap || ""; }
+  renderPrimaryLine();
 });
 function lineupProj(lu, pool) { const by = new Map(pool.map((p) => [p.i, p])); return lu.reduce((a, z) => a + (z.slot === "CAP" ? 1.5 : 1) * (by.get(z.i)?.mean || 0), 0); }
 function renderLineups(pool) {
