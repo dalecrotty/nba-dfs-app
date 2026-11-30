@@ -20,7 +20,7 @@ button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.p:activ
 input[type=text],input[type=email],input[type=number],select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1 1 180px}
 .mute{color:var(--mute);font-size:13px}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-.tabs{display:flex;gap:6px;margin:0 0 12px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.tabs{display:flex;gap:6px;margin:0 0 12px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tab{flex:1 1 0;padding:10px 6px;border-radius:999px;font-weight:600;font-size:14px}
 .tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .slider{display:grid;grid-template-columns:38px 1fr 64px;gap:8px;align-items:center;margin:6px 0}
@@ -55,6 +55,12 @@ tr.studg td{background:var(--studg)}.studtag{display:inline-block;font-size:11px
 #theme{padding:6px 10px;font-size:16px;line-height:1}
 tr.lock td{background:var(--lock)!important;color:var(--ink)}tr.lock td.l b{color:var(--ink)}tr.lock td:first-child{box-shadow:inset 3px 0 0 var(--ok)}tr.pnlrow{cursor:pointer}tr.pnlsel td{box-shadow:inset 0 -2px 0 var(--acc)}.pnl{padding:6px 0}.pnl table{margin-top:4px}tr.win td{background:var(--win)!important}tr.top td{background:var(--top)!important}tr.ban td{background:var(--ban)!important;text-decoration:line-through;color:var(--mute)}
 .mark{display:inline-block;width:22px;text-align:center;color:var(--mute)}
+.step{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.step:first-of-type{border-top:0;padding-top:4px}
+.stepn{flex:0 0 26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.stepb{flex:1 1 0;min-width:0}.stepb>b.t{font-size:16px;display:block;margin-bottom:6px}
+.spec{margin:8px 0 0}.spec h4{margin:8px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}.spec ul{margin:0;padding-left:18px}.spec li{margin:1px 0}
+.linkbtn{border:0;background:none;padding:0;color:var(--acc);font-weight:600;font-size:inherit}
+.hint{display:block;color:var(--mute);font-size:12.5px;font-weight:400;margin:2px 0 8px}
 .pill{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid var(--line);font-size:12px;margin-right:4px}
 .lu{border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;font-size:13px}.lu b{font-size:13px}.lu.off{opacity:.45}
 .lobbyrow:active{background:var(--zebra)}
@@ -134,25 +140,41 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
   <div class="pane hide" data-t="build">
     <div id="controls" class="card hide">
       <h2>Build</h2>
-      <div class="row">
-        <label class="chk" style="flex:1 1 100%;min-width:0;max-width:100%;margin-right:0" title="How the teams are built. Pick one; everything under Settings is set for you.">Method <select id="method" style="flex:1 1 0;min-width:0;width:0"></select></label>
+      <p class="small mute" style="margin:0 0 4px">New here? Leave the method as it is, wait for the last 15 minutes before the first tip, tap Refresh, then Build.</p>
+      <div class="step"><span class="stepn">1</span><div class="stepb">
+        <b class="t">Method</b>
+        <select id="method" title="How the teams are built. Pick one; everything under Settings is set for you."></select>
+        <p id="primaryline" class="small" style="margin:6px 0 0"></p>
+        <div id="spec" class="spec small"></div>
+        <p id="studline" class="small" style="margin:6px 0 0"></p>
+        <p class="small mute" style="margin:8px 0 0">Projection numbers: <span id="numline"></span>. <button id="tovalue" class="linkbtn">Change on Value</button></p>
+        <details id="methodmore" style="margin-top:6px"><summary class="small mute">Background and record</summary>
+          <p id="methodline" class="small" style="margin:6px 0 0"></p>
+          <p id="sgline" class="small" style="margin:6px 0 0"></p>
+          <p id="fitline" class="small" style="margin:6px 0 0"></p>
+        </details>
+      </div></div>
+      <div class="step"><span class="stepn">2</span><div class="stepb">
+        <b class="t">Check the numbers are fresh</b>
+        <p id="buildtime" class="small" style="margin:0 0 6px"></p>
+        <div id="fresh" class="small"></div>
+        <div class="row" style="margin-top:8px"><button id="refresh3" title="Check all three sources now: fetch Basketball Monster and RotoWire, re-read Drop Coverage">Refresh projections</button></div>
+      </div></div>
+      <div class="step"><span class="stepn">3</span><div class="stepb">
+        <b class="t">Build the teams</b>
         <label class="chk">Teams <input id="nlu" type="number" min="1" max="50" value="10" style="width:70px"></label>
-      </div>
-      <p id="primaryline" class="small" style="margin:6px 0 0"></p>
-      <p id="methodline" class="small" style="margin:6px 0 0"></p>
-      <p id="sgline" class="small" style="margin:6px 0 0"></p>
-      <p id="fitline" class="small" style="margin:6px 0 0"></p>
-      <p id="studline" class="small" style="margin:6px 0 0"></p>
-      <p id="markline" class="small mute" style="margin:6px 0 0"></p>
-      <div class="row" style="margin-top:8px"><button id="build" class="p">Build lineups</button><span id="buildmsg" class="mute"></span></div>
-      <p id="buildtime" class="small" style="margin:6px 0 0"></p>
+        <p id="markline" class="small mute" style="margin:6px 0 0"></p>
+        <div class="row" style="margin-top:8px"><button id="build" class="p" style="flex:1 1 auto;padding:13px;font-size:16px">Build lineups</button></div>
+        <p id="buildmsg" class="mute small" style="margin:6px 0 0"></p>
+      </div></div>
       <details id="adv" style="margin-top:10px">
-        <summary class="small"><b>Settings</b> <span class="mute">the method sets these; change one and the method becomes Custom</span></summary>
-        <div class="row" style="margin-top:6px">
-          <label class="chk">Differ by <input id="mindiff" type="number" min="1" max="8" value="3" style="width:60px"></label>
-          <label class="chk">Max per team <input id="maxteam" type="number" min="1" max="9" value="5" style="width:60px"></label>
-          <label class="chk" title="No player in more than this many of the teams (blank = no limit). Locked players are not capped.">Max teams per player <input id="maxexp" type="number" min="1" max="50" placeholder="any" style="width:60px"></label>
+        <summary class="small"><b>Settings</b> <span class="mute">you don't need these: the method sets them. Change one and the method becomes Custom.</span></summary>
+        <div style="margin-top:8px">
+          <label class="chk">Differ by <input id="mindiff" type="number" min="1" max="8" value="3" style="width:60px"></label><span class="hint">How many players must change between any two of your teams.</span>
+          <label class="chk">Max per team <input id="maxteam" type="number" min="1" max="9" value="5" style="width:60px"></label><span class="hint">The most players a lineup may take from one NBA team.</span>
+          <label class="chk" title="No player in more than this many of the teams (blank = no limit). Locked players are not capped.">Max teams per player <input id="maxexp" type="number" min="1" max="50" placeholder="any" style="width:60px"></label><span class="hint">No player in more than this many of your teams. Blank means no limit.</span>
         </div>
+        <p class="small mute" style="margin:4px 0 4px">Extra rules a method may switch on:</p>
         <div class="row">
           <label class="chk" title="On a stud night: every team holds 2+ of the 4 studs and 3+ of the 5 best values (FINDINGS F43, F46). Other nights: the normal build."><input id="studmode" type="checkbox"> Stud method</label>
           <label class="chk" title="Each position's two best players by the build's number (ten stars) are each put in at least two of the teams (one if fewer than eight teams); the first team is the plain best (amendment 102, F115)."><input id="starcover" type="checkbox"> Star cover</label>
@@ -168,7 +190,8 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
       </details>
     </div>
     <div id="result" class="card hide">
-      <h2>Lineups</h2>
+      <h2 style="display:flex;gap:10px;align-items:center"><span class="stepn">4</span> Save and enter</h2>
+      <p id="enterline" class="small" style="margin:0 0 8px"></p>
       <div class="row"><button id="csv">Download DraftStars CSV</button><button id="save" class="p">Save build</button><button id="send">Save to My Teams</button><span id="savemsg" class="mute"></span></div>
     <p id="sendmsg" class="small mute"></p>
     <div id="dsacct" class="small" style="margin:4px 0 8px"></div>
@@ -328,7 +351,7 @@ function showTab(t) {
   if (t === "swaps") loadSwapContests();
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
   document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("hide", p.dataset.t !== t));
-  $("mixcard").classList.toggle("hide", t === "rapid" ? false : (!S.slate || (t !== "build" && t !== "value")));
+  $("mixcard").classList.toggle("hide", t === "rapid" ? false : (!S.slate || t !== "value"));
   window.scrollTo({ top: 0 });
 }
 document.querySelectorAll(".tab").forEach((b) => b.onclick = () => showTab(b.dataset.t));
@@ -364,7 +387,7 @@ $("load").onclick = () => loadSlate();
 // RW live inside the function, re-read Drop Coverage, reload the slate.
 async function refreshProjections() {
   if (!S.slate) { $("ages2").textContent = "Load a contest first (Contests tab)."; loadSlate(true); return; }
-  for (const b of ["refresh", "refresh2"]) $(b).disabled = true;
+  for (const b of ["refresh", "refresh2", "refresh3"]) $(b).disabled = true;
   $("ages").textContent = "Checking Drop Coverage, Basketball Monster and RotoWire now…"; $("ages2").textContent = $("ages").textContent;
   try {
     const r = await api("/refresh?date=" + encodeURIComponent(S.slate.contest.slate_date || ""));
@@ -373,9 +396,9 @@ async function refreshProjections() {
     $("ages").innerHTML += `<br>${say(r.bm, "BM")} · ${say(r.rw, "RW")} · Drop Coverage re-read.`;
   } catch (e) { $("ages").innerHTML += ` <span class="bad">Refresh failed: ${e.message}</span>`; }
   $("ages2").innerHTML = $("ages").innerHTML;
-  for (const b of ["refresh", "refresh2"]) $(b).disabled = false;
+  for (const b of ["refresh", "refresh2", "refresh3"]) $(b).disabled = false;
 }
-$("refresh").onclick = refreshProjections; $("refresh2").onclick = refreshProjections;
+$("refresh").onclick = refreshProjections; $("refresh2").onclick = refreshProjections; $("refresh3").onclick = refreshProjections;
 // Swaps tab: today's contests with a saved build, so a contest can be reopened after it
 // locks and leaves the lobby (owner, 21 Oct 2026: "Once the slate starts, the comp
 // disappears and I can't access swaps")
@@ -704,9 +727,9 @@ function renderBuildTime() {
   const first = Math.min(...S.slate.games.map((g) => g.tip ? new Date(g.tip).getTime() : Infinity));
   if (!Number.isFinite(first)) { el.textContent = ""; return; }
   const min = Math.round((first - Date.now()) / 60000);
-  if (min > 15) el.innerHTML = `<span class="warn">First tip in ${min >= 60 ? Math.floor(min / 60) + "h " : ""}${min % 60}m. Build in the last 15 minutes:</span> the bookmakers' closing lines and the starting fives land then. Tap Refresh projections, then Build.`;
-  else if (min > 0) el.innerHTML = `<span class="ok"><b>Now's the time.</b></span> First tip in ${min}m: tap Refresh projections, then Build.`;
-  else el.innerHTML = `First tip has gone; later games: use the Swaps tab.`;
+  if (min > 15) el.innerHTML = `<span class="warn"><b>Too early.</b> First tip in ${min >= 60 ? Math.floor(min / 60) + "h " : ""}${min % 60}m.</span> Come back in the last 15 minutes: the final lines and starting fives land then.`;
+  else if (min > 0) el.innerHTML = `<span class="ok"><b>Now's the time.</b></span> First tip in ${min}m. Tap Refresh, then Build.`;
+  else el.innerHTML = `The first tip has gone. For the later games, use the Swaps tab.`;
 }
 setInterval(renderBuildTime, 30000);
 
@@ -771,7 +794,7 @@ function renderMarks() {
   const row = (i, verb) => `<span class="nowrap">${S.pool[i].name}: ${verb} <input type="number" class="markn" data-i="${i}" min="1" max="${N}" value="${markCount(i)}" style="width:52px"> of ${N} teams</span>`;
   el.innerHTML = (L.length || B.length)
     ? `${L.length ? `<b>Locked:</b> ${L.map((i) => row(i, "in")).join(" · ")}` : ""}${L.length && B.length ? "<br>" : ""}${B.length ? `<b>Excluded:</b> ${B.map((i) => row(i, "from")).join(" · ")}` : ""} <button id="clearmarks" class="mk">Reset all</button>`
-    : `No locks or excludes. Set them on the Value tab: 🔒 keeps a player in the lineups, ✕ keeps him out (and the Swaps tab swaps him out of your entered teams). Then set here how many of the teams each applies to.`;
+    : `No locks or excludes. To force a player in or out, use 🔒 or ✕ on the Value tab.`;
   const c = $("clearmarks"); if (c) c.onclick = resetMarks;
   el.querySelectorAll(".markn").forEach((inp) => inp.onchange = () => {
     const i = +inp.dataset.i, v = Math.max(1, Math.round(+inp.value || N));
@@ -779,7 +802,8 @@ function renderMarks() {
     inp.value = markCount(i);
   });
 }
-$("nlu").addEventListener("change", renderMarks);
+$("nlu").addEventListener("change", renderMarks); $("nlu").addEventListener("change", renderSpec);
+for (const id of ["fitpick", "nstack"]) document.addEventListener("change", (e) => { if (e.target && e.target.id === id) renderSpec(); });
 
 // ── build ───────────────────────────────────────────────────────────────
 async function getHighs() { if (!S.highs) S.highs = await HIGHS_FACTORY({ locateFile: (f) => "https://cdn.jsdelivr.net/npm/highs@1.15.3/build/" + f }); return S.highs; }
@@ -1016,12 +1040,62 @@ function renderPrimaryLine() {
     : `<span class="warn">Not the primary method.</span> Primary for ${words}: <b>${methodName(prim)}</b>. <button id="useprimary" style="padding:2px 10px;margin-left:4px">Use primary</button>`;
   if (!on) $("useprimary").onclick = () => applyMethod(prim);
 }
+// the Build tab for someone who has never used it (owner, 30 Nov 2026: "There's still a lot to digest here ... pretend
+// someone is using this who has never used it before"): three numbered steps, the method's rules as two short lists
+// read from the settings as they stand (so a full method shows everything it does), the essays behind a fold
+function renderSpec() {
+  const el = $("spec"); if (!el || !S.slate) { if (el) el.innerHTML = ""; return; }
+  const w = weights(), pm = $("propsmode").value, cap = !!S.slate.rules.captain, N = nTeams();
+  const src = `the three sources (DC ${Math.round(100 * w.dc)} / BM ${Math.round(100 * w.bm)} / RW ${Math.round(100 * w.rw)})`;
+  let nums = [], teams = [];
+  const f = $("fitmode").checked ? fitPlan() : null;
+  if (f) { nums = [...f.numbers]; teams = [...f.teams, ...f.notes]; }
+  else {
+    if (pm === "off") nums.push(`${src[0].toUpperCase()}${src.slice(1)}; no bookmaker props`);
+    else if (pm === "raw") nums.push("Bookmaker props where a player is priced", `Unpriced players: ${src}, as they are`);
+    else if (pm === "cal") nums.push("Bookmaker props where a player is priced", `Unpriced players: ${src}, scaled to the props`);
+    else nums.push(`Half bookmaker props, half ${src} scaled to the props`);
+    if (pm === "halfbl") nums.push("Players in a game with a spread of 10+ marked down 5%." + blowoutLine());
+    teams.push(`${N} team${N > 1 ? "s" : ""}, any two differing by ${+$("mindiff").value || 3}+ players`);
+    if (cap) teams.push("One captain a team: 1.5 times the points and the price");
+    const mt = +$("maxteam").value, dflt = (S.slate.rules.maxPerTeam) || 5;
+    if (mt && mt !== dflt) teams.push(`At most ${mt} players from one NBA team`);
+    if (+$("maxexp").value) teams.push(`No player in more than ${+$("maxexp").value} of the teams`);
+    if ($("starcover").checked) teams.push("Star cover: each position's two best players in at least two of the teams");
+    if ($("studmode").checked) teams.push("Stud method: on a stud night, 2+ of the top game's four studs and 3+ of the five best values in every team");
+    if ($("usestacks").checked) teams.push(`Game stacks: each lineup from at most ${+$("nstack").value || 2} games`);
+    if (teams.length === 1 + (cap ? 1 : 0)) teams.push("No other rule");
+  }
+  const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  el.innerHTML = `<h4>Numbers it uses</h4><ul>${nums.map((t) => `<li>${cap1(t)}</li>`).join("")}</ul><h4>How it builds the teams</h4><ul>${teams.map((t) => `<li>${cap1(t)}</li>`).join("")}</ul>`;
+  const nl = $("numline"); if (nl) nl.textContent = $("mixsum").textContent;
+}
+function renderFresh() {
+  const el = $("fresh"); if (!el) return;
+  if (!S.slate) { el.innerHTML = ""; return; }
+  const s = S.slate, ck = s.checks || {}, keys = ["drop_coverage", "basketball_monster", "rotowire"];
+  const failed = keys.filter((k) => ck[k] && !ck[k].ok), ats = keys.map((k) => ck[k] && ck[k].at).filter(Boolean).sort();
+  const nPr = S.pool.filter((p) => p.pr != null).length, lines = (s.games || []).some((g) => g.spread != null);
+  const row = (ok, t) => `<div>${ok ? '<span class="ok">✓</span>' : '<span class="warn">⚠</span>'} ${t}</div>`;
+  el.innerHTML = row(!failed.length && ats.length, `Projections: ${failed.length ? "a source failed its last check" : ats.length ? "checked " + fmtAge(ats[0]) : "not checked yet"}`)
+    + row(nPr > 0, `Bookmaker props: ${nPr ? `${nPr} players priced, lines from ${fmtAge(s.props_at)}` : "no lines yet for this slate"}`)
+    + (s.rules.captain ? "" : row(lines, `Game lines: ${lines ? "in" : "not in yet"}`));
+}
+function renderEnterLine() {
+  const el = $("enterline"); if (!el || !S.slate) return;
+  const g = (S.slate.games || []).length;
+  el.innerHTML = `Tap <b>Save to My Teams</b>, then enter them in the DraftStars app. `
+    + (S.slate.rules.captain ? "Single game: five in the $15 and five in the $2." : g <= 2 ? `<span class="warn"><b>2-game slate: the $2 Mini only.</b></span> No $15.` : "All of them in the $2 Mini; the first 10 in the $15.");
+}
+new MutationObserver(() => { renderFresh(); renderEnterLine(); }).observe($("ages"), { childList: true, subtree: true, characterData: true });
+$("tovalue").onclick = () => { showTab("value"); $("mixcard").open = true; };
 function renderMethodLine() {
   renderPrimaryLine();
   const m = METHODS[$("method").value];
   $("methodline").textContent = m ? m.line + ($("method").value === "halfbl" ? blowoutLine() : "") : "";
   const w = weights(), pm = { off: "no bookmaker props", cal: "props calibrated", raw: "props raw", half: "half props", halfbl: "half props, blowouts down 5%" }[$("propsmode").value];
   $("mixsum").textContent = `${Math.round(100 * w.dc)} / ${Math.round(100 * w.bm)} / ${Math.round(100 * w.rw)} DC/BM/RW · ${pm}`;
+  renderSpec();
 }
 function applyMethod(m) {
   $("method").value = m;
