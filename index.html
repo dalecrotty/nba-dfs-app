@@ -199,8 +199,9 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
   </div>
   <div class="pane hide" data-t="measure">
     <div class="card">
-      <h2>Measurement <span class="small mute">how every slider mix would have done, pooled over nights</span></h2>
-      <p class="small mute">After the games (5pm Sydney, catch-up 8:30pm), for every settled $2 Mini and $15 tournament (guaranteed prize pools, multi and single game; no double ups, triple ups or 6-player contests), 67 mixes are built the tested way (chalk teams at the first tip; bulk swaps before later tips in multi-game; captain ×1.5 in single game) and placed in the real field: all 66 mixes of DC/BM/RW in 10% steps, plus the even split 33/33/33, plus the <b>fitted blend</b>: the mix that was most accurate on that slate size's earlier slates (the even split until 3 of them). <b>Accuracy</b> = each mix's average miss in DraftStars points on the players every source carries; it settles far sooner than ROI. ROI = money back ÷ money in − 1. $15 contests decide; nothing is adopted under 40 slates of a size.</p>
+      <h2>Measurement <span class="small mute">how each method would have done on paper</span></h2>
+      <p class="small mute" style="margin:0 0 6px">Every method built on paper for each settled $2 Mini and $15 tournament, and placed in the real field. Profit is shown; it does not decide a method.</p>
+      <details class="small mute" style="margin:0 0 8px"><summary>How this is graded</summary><p style="margin:6px 0 0">After the games (5pm Sydney, catch-up 8:30pm), for every settled $2 Mini and $15 tournament (guaranteed prize pools, multi and single game; no double ups, triple ups or 6-player contests), 67 mixes are built the tested way (chalk teams at the first tip; bulk swaps before later tips in multi-game; captain ×1.5 in single game) and placed in the real field: all 66 mixes of DC/BM/RW in 10% steps, plus the even split 33/33/33, plus the <b>fitted blend</b>: the mix that was most accurate on that slate size's earlier slates (the even split until 3 of them). <b>Accuracy</b> = each mix's average miss in DraftStars points on the players every source carries; it settles far sooner than ROI. ROI = money back ÷ money in − 1. $15 contests decide; nothing is adopted under 40 slates of a size.</p></details>
       <div class="row small"><span>Dates (US):</span><select id="mdates"><option value="all">All dates</option><option value="last">Latest night</option><option value="7">Last 7 nights</option></select></div>
       <div class="row small"><span>Slate size:</span><button class="mk sz on" data-b="all">All</button><button class="mk sz" data-b="single">Single game</button><button class="mk sz" data-b="2">2 games</button><button class="mk sz" data-b="3-4">3–4 games</button><button class="mk sz" data-b="5-8">5–8 games</button><button class="mk sz" data-b="9+">9+ games</button></div>
       <div class="row small"><span>Teams per contest:</span><button class="mk nq" data-n="15">15</button><button class="mk nq" data-n="10">10</button><button class="mk nq" data-n="5">5</button><button class="mk nq" data-n="1">1</button><label class="chk">or <input id="nteams" type="number" min="1" max="15" value="10" style="width:60px"></label><label class="chk"><input id="allmixes" type="checkbox"> show all 67 mixes</label></div>
@@ -1488,9 +1489,21 @@ function insights(r, x, size, single) {
   const balanced = avg(grid.filter((z) => z.w.every((v) => v >= 20 && v <= 50))), leaning = avg(grid.filter((z) => z.w.some((v) => v >= 70)));
   const top = [...grid].sort((a, b) => b.roi - a.roi)[0];
   const sure = slates >= 40 ? "Enough slates to act on (40+)." : `${slates} of 40 slates graded: a lean, not proof yet.`;
-  return `<div class="card" style="border-color:var(--acc)"><h2>${title}: what the results say <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest · $15 and $2 together</span></h2>
-    <p style="margin:4px 0 10px;font-size:16px">${lead ? `<b>Build with ${C[lead.m]}.</b> ${pct(lead.roi)} (${usd(lead.profit)}), money back in ${Math.round(100 * lead.pp)}% of contests.` : "<b>Nothing is clearly making money yet.</b> Keep stakes small."} <span class="mute small">${sure}</span></p>
-    ${lead ? `<div class="small insbest" data-mix="${lead.m}" data-single="${single ? 1 : 0}"></div>` : ""}
+  // the summary (owner, 30 Nov 2026: "A lot of text at the top ... A summary is fine"): each slate size's primary
+  // method at each fee; the longer read (going well, not going well, the sources alone, blends) folds away under it
+  const PRIM = { single: "sghalf", "2": "fit23", "3-4": "propsstar", "5-8": "halfbl", "9+": "fit7b" };
+  const PNAME = { sghalf: "Single game: half props", fit23: "2-3 games model", propsstar: "Props calibrated + star cover", halfbl: "Half props, blowouts down", fit7b: "7+ games model" };
+  const BN = { single: "Single game", "2": "2 games", "3-4": "3–4 games", "5-8": "5–8 games", "9+": "9+ games" };
+  const feeCell = (b, fee) => {
+    const z = rows.filter((m) => m.mix === PRIM[b] && m.bucket === b && +m.fee === fee).reduce((t, m) => ({ cost: t.cost + m.cost, won: t.won + m.won, contests: t.contests + m.contests }), { cost: 0, won: 0, contests: 0 });
+    return z.cost ? `<b class="${z.won >= z.cost ? "ok" : "bad"}">${pct(z.won / z.cost - 1)}</b> <span class="small mute">${z.contests}</span>` : `<span class="mute">—</span>`;
+  };
+  const sumRows = buckets.map((b) => `<tr><td class="l" style="white-space:normal"><span class="small mute">${BN[b]}</span><br><b>★ ${PNAME[PRIM[b]]}</b>${b === "2" || b === "9+" ? " †" : ""}</td><td>${feeCell(b, 15)}</td><td>${feeCell(b, 2)}</td></tr>`).join("");
+  const dagger = buckets.some((b) => b === "2" || b === "9+") ? " † Includes the nights the model was fitted on, graded the generous way: overstated." : "";
+  return `<div class="card" style="border-color:var(--acc)"><h2>${title}: summary <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest · ${slates} slate${slates === 1 ? "" : "s"} graded</span></h2>
+    <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Primary method</th><th>$15</th><th>$2</th></tr></thead><tbody>${sumRows}</tbody></table></div>
+    <p class="small mute" style="margin:6px 0 0">Return on paper, with the number of contests beside it. A method is read at 20 and about 50 slates, on finishes, not profit.${dagger}</p>
+    <details style="margin-top:8px"><summary class="small"><b>More on these results</b> <span class="mute">going well, not going well, the sources alone, blends</span></summary>
     <h3 style="margin:12px 0 4px">Going well</h3>
     ${good.length ? good.map((c) => `<div>${line(c)}</div>${c === lead ? why(c.m) : ""}`).join("") : `<div class="mute">Nothing above +10% yet.</div>`}
     <h3 style="margin:12px 0 4px">Not going well</h3>
@@ -1501,6 +1514,7 @@ function insights(r, x, size, single) {
     <h3 style="margin:12px 0 4px">Blends</h3>
     <div>${balanced != null && leaning != null ? `Blends with 20–50% of each source average <b class="${balanced >= 0 ? "ok" : "bad"}">${pct(balanced)}</b>; blends leaning 70%+ on one source average <b class="${leaning >= 0 ? "ok" : "bad"}">${pct(leaning)}</b>. ${balanced > leaning ? "Mixing the sources beats trusting any one of them: their errors partly cancel." : "Leaning on one source has done better so far."}` : ""}</div>
     ${top ? `<div style="margin-top:4px">Best slider blend: <b>${top.mix}</b> ${pct(top.roi)}. <span class="small insbest" data-mix="${top.mix}" data-single="${single ? 1 : 0}"></span></div>` : ""}
+    </details>
   </div>`;
 }
 
