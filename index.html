@@ -202,8 +202,10 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
       <h2>Measurement <span class="small mute">how each method would have done on paper</span></h2>
       <p class="small mute" style="margin:0 0 6px">Every method built on paper for each settled $2 Mini and $15 tournament, and placed in the real field. Profit is shown; it does not decide a method.</p>
       <details class="small mute" style="margin:0 0 8px"><summary>How this is graded</summary><p style="margin:6px 0 0">After the games (5pm Sydney, catch-up 8:30pm), for every settled $2 Mini and $15 tournament (guaranteed prize pools, multi and single game; no double ups, triple ups or 6-player contests), 67 mixes are built the tested way (chalk teams at the first tip; bulk swaps before later tips in multi-game; captain ×1.5 in single game) and placed in the real field: all 66 mixes of DC/BM/RW in 10% steps, plus the even split 33/33/33, plus the <b>fitted blend</b>: the mix that was most accurate on that slate size's earlier slates (the even split until 3 of them). <b>Accuracy</b> = each mix's average miss in DraftStars points on the players every source carries; it settles far sooner than ROI. ROI = money back ÷ money in − 1. $15 contests decide; nothing is adopted under 40 slates of a size.</p></details>
+      <div class="row" id="mfee" style="gap:6px;margin:0 0 8px"><button class="tab feetab on" data-f="15" style="flex:1 1 0">$15</button><button class="tab feetab" data-f="2" style="flex:1 1 0">$2 Mini</button></div>
       <div class="row small"><span>Dates (US):</span><select id="mdates"><option value="all">All dates</option><option value="last">Latest night</option><option value="7">Last 7 nights</option><option value="custom">Custom range…</option></select>
-        <span id="mcustom" class="hide"><input type="date" id="mfrom" style="width:auto" aria-label="From"> to <input type="date" id="mto" style="width:auto" aria-label="To"></span></div>
+        </div>
+      <div class="row small" id="mcustom"><span>Or from</span><input type="date" id="mfrom" style="width:auto" aria-label="From"><span>to</span><input type="date" id="mto" style="width:auto" aria-label="To"></div>
       <div class="row small"><span>Slate size:</span><button class="mk sz on" data-b="all">All</button><button class="mk sz" data-b="single">Single game</button><button class="mk sz" data-b="2">2 games</button><button class="mk sz" data-b="3-4">3–4 games</button><button class="mk sz" data-b="5-8">5–8 games</button><button class="mk sz" data-b="9+">9+ games</button></div>
       <div class="row small"><span>Exact slate:</span><select id="mgames" style="width:auto;max-width:100%" title="One slate size exactly, such as every 5-game slate"><option value="0">Any number of games</option></select></div>
       <div class="row small"><span>Teams per contest:</span><button class="mk nq" data-n="15">15</button><button class="mk nq" data-n="10">10</button><button class="mk nq" data-n="5">5</button><button class="mk nq" data-n="1">1</button><label class="chk">or <input id="nteams" type="number" min="1" max="15" value="10" style="width:60px"></label><label class="chk"><input id="allmixes" type="checkbox"> show all 67 mixes</label></div>
@@ -1217,7 +1219,7 @@ async function loadMeasure() {
       if (pick === "custom") { const a = $("mfrom").value || $("mto").value, b = $("mto").value || $("mfrom").value; return a ? (a <= b ? [a, b] : [b, a]) : null; }
       return [pick, pick];
     };
-    $("mcustom").classList.toggle("hide", pick !== "custom");
+    if (pick !== "custom") { $("mfrom").value = ""; $("mto").value = ""; }
     // an exact slate size (owner, 30 Nov 2026: "Select actual slate size from dropdown (5 game slate specifically)")
     const games = +$("mgames").value || 0;
     const qsOf = (g) => { const q = []; if (g) q.push(`from=${g[0]}&to=${g[1]}`); if (games) q.push(`games=${games}`); return q.length ? "?" + q.join("&") : ""; };
@@ -1254,6 +1256,9 @@ async function loadMeasure() {
     let html = "", detail = "";
     const x = Math.max(1, Math.min(15, +$("nteams").value || 10)); markNq();
     const size = games ? (games <= 2 ? "2" : games <= 4 ? "3-4" : games <= 8 ? "5-8" : "9+") : (S.measureSize || "all");
+    const mfee = S.measureFee === 2 ? 2 : 15;
+    document.querySelectorAll(".feetab").forEach((b) => b.classList.toggle("on", +b.dataset.f === mfee));
+    r.fee = mfee;
     document.querySelectorAll(".sz").forEach((b) => b.classList.toggle("on", b.dataset.b === size));
     // the owner's brackets (27 Nov 2026: "Measurement needs to be Single, two-game, 3-4, 5-8, 9+")
     const SIZES = { single: "Single game", "2": "2 games", "3-4": "3–4 games", "5-8": "5–8 games", "9+": "9+ games" };
@@ -1337,7 +1342,7 @@ async function loadMeasure() {
     // multi-game and single game are separate programmes (owner, 20 Oct 2026:
     // "I want the single game and multi games being graded"); a size narrows to its programme
     const progs = size === "all" ? [false, true] : [size === "single"];
-    for (const [single, fee] of progs.flatMap((sg) => [[sg, 15], [sg, 2]])) {
+    for (const [single, fee] of progs.map((sg) => [sg, mfee])) {
       const all = fee === "all";
       const feeOk = (m) => all || +m.fee === fee;
       // the first x teams of each mix entered in every graded contest (k = x;
@@ -1352,7 +1357,7 @@ async function loadMeasure() {
         if (m.best && (!z.best || parseInt(m.best) < parseInt(z.best))) z.best = m.best;
       }
       const rows = Object.values(sum).map((m) => ({ ...m, slates: Object.values(m.sl).reduce((a, b) => a + b, 0), roi: m.cost ? m.won / m.cost - 1 : null })).sort((a, b) => (b.roi ?? -9) - (a.roi ?? -9));
-      if (fee === 15) html += `<h2 style="margin-top:16px">${single ? "Single game (captain)" : "Multi-game" + (games ? `, ${games}-game slates` : size === "all" ? "" : ", " + SIZES[size])} ROI <span class="small mute">${period}</span></h2>`;
+      html += `<h2 style="margin-top:16px">${single ? "Single game (captain)" : "Multi-game" + (games ? `, ${games}-game slates` : size === "all" ? "" : ", " + SIZES[size])} ROI <span class="small mute">${period}</span></h2>`;
       html += all ? `<h3 style="margin-top:8px">Every contest, every fee <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest, pooled at $1 an entry; more data, not the deciding line</span></h3>`
         : `<h3 style="margin-top:8px">$${fee} contests${fee === 15 ? " (decide)" : ""} <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest, $${fee * x} a contest</span></h3>`;
       // only contests that allowed x teams per person count (owner, 20 Oct 2026)
@@ -1464,7 +1469,7 @@ async function loadMeasure() {
       const span = [d7.toISOString().slice(0, 10), dates[0]];
       const same = rg && rg[0] === span[0] && rg[1] === span[1];
       (same ? Promise.resolve(r) : api("/results" + qsOf(span))).then((r7) => {
-        S.trend = { r7, x, size, span, games, progs: progsShown };
+        S.trend = { r7, x, size, span, games, progs: size === "all" ? [false] : progsShown, fee: mfee };
         renderTrend();
       }).catch(() => {});
     }
@@ -1497,43 +1502,45 @@ async function loadMeasure() {
 function renderTrend() {
   const box = $("trendbox"), t = S.trend;
   if (!box || !t) return;
-  box.innerHTML = t.progs.map((sg) => trending(t.r7, t.x, t.size, sg, t.span, t.games)).join("");
+  box.innerHTML = t.progs.map((sg) => trending(t.r7, t.x, t.size, sg, t.span, t.games, t.fee)).join("");
   box.querySelectorAll(".trendall").forEach((b) => b.onclick = () => { S.trendAll = !S.trendAll; renderTrend(); });
   box.querySelectorAll("th[data-ts]").forEach((h) => h.onclick = () => { S.trendSort = h.dataset.ts; renderTrend(); });
 }
-function trending(r7, x, size, single, span, games) {
+// the five best are the five best of everything graded, slider blends included (owner, 30 Nov 2026: "add the legit 5
+// best methods for trending / specific blends if applicable"); to be in the five an option must have played at least
+// half of the week's contests at the fee, so three contests out of three cannot head the list. The full list has all.
+function trending(r7, x, size, single, span, games, fee) {
   const all = !!S.trendAll, sortBy = S.trendSort === "pp" ? "pp" : "roi";
   const buckets = single ? ["single"] : ["2", "3-4", "5-8", "9+"].filter((b) => size === "all" || b === size);
   const isMix = (m) => /^\d+\/\d+\/\d+$/.test(m) && m !== "33/33/33";
   const what = single ? "Single game" : games ? `${games}-game slates` : size === "all" ? "Multi-game, every size" : { "2": "2-game slates", "3-4": "3–4 game slates", "5-8": "5–8 game slates", "9+": "9+ game slates" }[size];
   const prim = buckets.length === 1 ? { single: "sghalf", "2": "fit23", "3-4": "propsstar", "5-8": "halfbl", "9+": "fit7b" }[buckets[0]] : null;
-  const name = (z) => { const w = z.mix === "33/33/33" ? "Even split of the three sources" : isMix(z.mix) ? `${z.mix} mix` : methodWords(z.mix).replace(/^the /, ""); return (z.mix === prim ? "★ " : "") + w.charAt(0).toUpperCase() + w.slice(1); };
+  const name = (z) => {
+    if (isMix(z.mix)) { const w = z.mix.split("/"); return `Blend: DC ${w[0]} / BM ${w[1]} / RW ${w[2]}`; }
+    const w = z.mix === "33/33/33" ? "Even split of the three sources" : methodWords(z.mix).replace(/^the /, "");
+    return (z.mix === prim ? "★ " : "") + w.charAt(0).toUpperCase() + w.slice(1);
+  };
   const pct = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
-  const row = (z, i) => `<tr><td class="l" style="white-space:normal">${all ? `<span class="small mute">${i + 1}</span> ` : ""}<b>${name(z)}</b></td><td><b class="${z.roi >= 0 ? "ok" : "bad"}">${pct(z.roi)}</b></td><td>${Math.round(100 * z.pp)}% <span class="small mute">${z.profited} of ${z.contests}</span></td></tr>`;
+  const row = (z, i) => `<tr><td class="l" style="white-space:normal"><span class="small mute">${i + 1}</span> <b>${name(z)}</b></td><td><b class="${z.roi >= 0 ? "ok" : "bad"}">${pct(z.roi)}</b></td><td>${Math.round(100 * z.pp)}% <span class="small mute">${z.profited} of ${z.contests}</span></td></tr>`;
   const arrow = (k) => (all ? (sortBy === k ? " ▾" : "") : "");
-  const table = (rows) => `<div class="tablewrap" style="max-height:${all ? "60vh" : "none"}"><table><thead><tr><th class="l">Method</th><th${all ? ' data-ts="roi" style="cursor:pointer"' : ""}>ROI${arrow("roi")}</th><th${all ? ' data-ts="pp" style="cursor:pointer"' : ""}>in profit${arrow("pp")}</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>`;
+  const table = (rows) => `<div class="tablewrap" style="max-height:${all ? "60vh" : "none"}"><table><thead><tr><th class="l">Method or blend</th><th${all ? ' data-ts="roi" style="cursor:pointer"' : ""}>ROI${arrow("roi")}</th><th${all ? ' data-ts="pp" style="cursor:pointer"' : ""}>in profit${arrow("pp")}</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>`;
   const byRoi = (a, b) => b.roi - a.roi || b.contests - a.contests, byPp = (a, b) => b.pp - a.pp || b.roi - a.roi;
-  let body = "", any = false, counted = 0;
-  for (const fee of [15, 2]) {
-    const agg = {};
-    for (const m of r7.mixes || []) {
-      if (!!m.single !== single || +m.k !== x || +m.fee !== fee || !buckets.includes(m.bucket)) continue;
-      if (!all && isMix(m.mix)) continue;
-      const z = agg[m.mix] || (agg[m.mix] = { mix: m.mix, cost: 0, won: 0, contests: 0, profited: 0 });
-      z.cost += m.cost; z.won += m.won; z.contests += m.contests; z.profited += m.profited || 0;
-    }
-    const L = Object.values(agg).filter((z) => z.cost > 0 && z.contests > 0).map((z) => ({ ...z, roi: z.won / z.cost - 1, pp: z.profited / z.contests }));
-    const most = Math.max(0, ...L.map((z) => z.contests));
-    body += `<h3 style="margin:14px 0 2px;font-size:16px">$${fee} contests <span class="small mute">${L.length ? `${most} contest${most === 1 ? "" : "s"} in the week` : ""}</span></h3>`;
-    if (!L.length) { body += `<p class="mute small">Nothing graded at $${fee} in the last 7 nights${size === "all" && !games ? "" : " for this slate size"}.</p>`; continue; }
-    any = true; counted = Math.max(counted, L.length);
-    body += all ? table([...L].sort(sortBy === "pp" ? byPp : byRoi))
-      : `<h3 style="margin:8px 0 4px">Highest return</h3>${table([...L].sort(byRoi).slice(0, 5))}<h3 style="margin:10px 0 4px">Most often in profit</h3>${table([...L].sort(byPp).slice(0, 5))}`;
+  const agg = {};
+  for (const m of r7.mixes || []) {
+    if (!!m.single !== single || +m.k !== x || +m.fee !== fee || !buckets.includes(m.bucket)) continue;
+    const z = agg[m.mix] || (agg[m.mix] = { mix: m.mix, cost: 0, won: 0, contests: 0, profited: 0 });
+    z.cost += m.cost; z.won += m.won; z.contests += m.contests; z.profited += m.profited || 0;
   }
-  return `<div class="card"><h2>Trending: ${what} <span class="small mute">last 7 nights (${span[0]} to ${span[1]}) · ${x} team${x > 1 ? "s" : ""} per contest</span></h2>
-    ${any ? `<div class="row small" style="margin-top:6px"><button class="mk trendall ${all ? "on" : ""}">${all ? "Show the top five" : "Show all, ranked"}</button><span class="mute">${all ? `Every method and slider mix (${counted}). Tap ROI or in profit to sort.` : "Top five of the named methods."}</span></div>` : ""}
+  const L = Object.values(agg).filter((z) => z.cost > 0 && z.contests > 0).map((z) => ({ ...z, roi: z.won / z.cost - 1, pp: z.profited / z.contests }));
+  const head = `<div class="card"><h2>Trending: ${what} <span class="small mute">$${fee} · last 7 nights (${span[0]} to ${span[1]}) · ${x} team${x > 1 ? "s" : ""}</span></h2>`;
+  if (!L.length) return head + `<p class="mute small">Nothing graded at $${fee} in the last 7 nights${size === "all" && !games ? "" : " for this slate size"}.</p></div>`;
+  const most = Math.max(0, ...L.map((z) => z.contests)), need = Math.ceil(most / 2);
+  const Q = L.filter((z) => z.contests >= need);
+  const body = all ? table([...L].sort(sortBy === "pp" ? byPp : byRoi))
+    : `<h3 style="margin:8px 0 4px">Highest return</h3>${table([...Q].sort(byRoi).slice(0, 5))}<h3 style="margin:10px 0 4px">Most often in profit</h3>${table([...Q].sort(byPp).slice(0, 5))}`;
+  return head + `<div class="row small" style="margin-top:6px"><button class="mk trendall ${all ? "on" : ""}">${all ? "Show the top five" : `Show all ${L.length}, ranked`}</button><span class="mute">${all ? "Tap ROI or in profit to sort." : `${most} contest${most === 1 ? "" : "s"} in the week.`}</span></div>
     ${body}
-    <p class="small mute" style="margin:8px 0 0">In profit = contests that got back more than they cost.${prim ? " ★ is this size's primary method." : ""} A week is a hot run, not proof.</p></div>`;
+    <p class="small mute" style="margin:8px 0 0">${all ? "" : `The best five of every method and blend that played ${need}+ of the week's ${most} contests. `}In profit = got back more than it cost.${prim ? " ★ = this size's primary." : ""} A week is a hot run, not proof.</p></div>`;
 }
 
 // the best team's pop-up: each player's name, price and score, then where it would have finished
@@ -1573,6 +1580,7 @@ function showBestTeam(z, what, x) {
 // well? What model is good? What model is bad? What blend is working and why? ... high level
 // detail to help me make decisions"): plain sentences from the same grades as the tables
 function insights(r, x, size, single) {
+  if (size === "all" && single) return "";          // its row sits in the one summary card; pick Single game for its own
   const buckets = single ? ["single"] : ["2", "3-4", "5-8", "9+"].filter((b) => size === "all" || b === size);
   const rows = (r.mixes || []).filter((m) => !!m.single === single && +m.k === x && buckets.includes(m.bucket));
   const agg = {};
@@ -1619,14 +1627,14 @@ function insights(r, x, size, single) {
   const PNAME = { sghalf: "Single game: half props", fit23: "2-3 games model", propsstar: "Props calibrated + star cover", halfbl: "Half props, blowouts down", fit7b: "7+ games model" };
   const BN = { single: "Single game", "2": "2 games", "3-4": "3–4 games", "5-8": "5–8 games", "9+": "9+ games" };
   const feeCell = (b, fee) => {
-    const z = rows.filter((m) => m.mix === PRIM[b] && m.bucket === b && +m.fee === fee).reduce((t, m) => ({ cost: t.cost + m.cost, won: t.won + m.won, contests: t.contests + m.contests }), { cost: 0, won: 0, contests: 0 });
+    const z = (r.mixes || []).filter((m) => +m.k === x && m.mix === PRIM[b] && m.bucket === b && +m.fee === fee).reduce((t, m) => ({ cost: t.cost + m.cost, won: t.won + m.won, contests: t.contests + m.contests }), { cost: 0, won: 0, contests: 0 });
     return z.cost ? `<b class="${z.won >= z.cost ? "ok" : "bad"}">${pct(z.won / z.cost - 1)}</b> <span class="small mute">${z.contests}</span>` : `<span class="mute">—</span>`;
   };
-  const sumRows = buckets.map((b) => `<tr><td class="l" style="white-space:normal"><span class="small mute">${r.games && b !== "single" ? r.games + "-game slates" : BN[b]}</span><br><b>★ ${PNAME[PRIM[b]]}</b>${b === "2" || b === "9+" ? " †" : ""}</td><td>${feeCell(b, 15)}</td><td>${feeCell(b, 2)}</td></tr>`).join("");
+  const sumRows = (size === "all" && !single ? [...buckets, "single"] : buckets).map((b) => `<tr><td class="l" style="white-space:normal"><span class="small mute">${r.games && b !== "single" ? r.games + "-game slates" : BN[b]}</span><br><b>★ ${PNAME[PRIM[b]]}</b>${b === "2" || b === "9+" ? " †" : ""}</td><td>${feeCell(b, r.fee || 15)}</td></tr>`).join("");
   const dagger = buckets.some((b) => b === "2" || b === "9+") ? " † Includes the nights the model was fitted on, graded the generous way: overstated." : "";
-  return `<div class="card" style="border-color:var(--acc)"><h2>${title}: summary <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest · ${slates} slate${slates === 1 ? "" : "s"} graded</span></h2>
-    <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Primary method</th><th>$15</th><th>$2</th></tr></thead><tbody>${sumRows}</tbody></table></div>
-    <p class="small mute" style="margin:6px 0 0">Return on paper, with the number of contests beside it. A method is read at 20 and about 50 slates, on finishes, not profit.${dagger}</p>
+  return `<div class="card" style="border-color:var(--acc)"><h2>${size === "all" ? "Summary" : title + ": summary"} <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest${size === "all" ? "" : ` · ${slates} slate${slates === 1 ? "" : "s"} graded`}</span></h2>
+    <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Primary method</th><th>$${r.fee || 15} return <span class="small">· contests</span></th></tr></thead><tbody>${sumRows}</tbody></table></div>
+    <p class="small mute" style="margin:6px 0 0">On paper. Profit is shown; it does not decide a method.${dagger}</p>
     <details style="margin-top:8px"><summary class="small"><b>More on these results</b> <span class="mute">going well, not going well, the sources alone, blends</span></summary>
     <h3 style="margin:12px 0 4px">Going well</h3>
     ${good.length ? good.map((c) => `<div>${line(c)}</div>${c === lead ? why(c.m) : ""}`).join("") : `<div class="mute">Nothing above +10% yet.</div>`}
@@ -1763,7 +1771,10 @@ async function loadResults() {
 }
 
 $("allmixes").onchange = loadMeasure; $("nteams").onchange = loadMeasure; $("mdates").onchange = loadMeasure; $("mgames").onchange = loadMeasure;
-$("mfrom").onchange = () => { if ($("mdates").value === "custom") loadMeasure(); }; $("mto").onchange = $("mfrom").onchange;
+// a date typed into either box is a custom range (owner, 30 Nov 2026: "Has Custom date range been added?": it sat inside the dropdown)
+$("mfrom").onchange = () => { if ($("mfrom").value || $("mto").value) $("mdates").value = "custom"; loadMeasure(); }; $("mto").onchange = $("mfrom").onchange;
+// one fee at a time (owner, 30 Nov 2026: "The trending and summary is too much. Perhaps a $2 and $15 tab?")
+document.querySelectorAll(".feetab").forEach((b) => b.onclick = () => { S.measureFee = +b.dataset.f; loadMeasure(); });
 // one-tap team counts (owner, 19 Oct 2026: "entering 15 teams vs entering 10 teams")
 document.querySelectorAll(".nq").forEach((b) => b.onclick = () => { $("nteams").value = b.dataset.n; loadMeasure(); });
 document.querySelectorAll(".sz").forEach((b) => b.onclick = () => { S.measureSize = b.dataset.b; $("mgames").value = "0"; loadMeasure(); });
