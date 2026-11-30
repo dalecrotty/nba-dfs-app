@@ -1203,6 +1203,44 @@ function renderRapid() {
 }
 
 // ── results ─────────────────────────────────────────────────────────────
+// the Measurement board's names (owner, 30 Nov 2026: "What are these labeled as in the main measurement board? Stay
+// consistent with naming conventions"): the id the board lists in bold and its grey note; the summary, Trending and the
+// best team all name an option this way
+const SPREAD_TAGS = { high3: "highest of the three", upside3: "even split + half the sources' gap", median3: "middle of the three", low3: "lowest of the three",
+  // amendment 9: single game, the captain from the 6 highest projected
+  propscal_c6: "props, calibrated; captain from the top 6", even_c6: "even split; captain from the top 6",
+  // amendment 10: single game, the captain is the favourite's best player
+  propscal_fav: "props, calibrated; captain = the favourite's star", even_fav: "even split; captain = the favourite's star",
+  // amendment 16 (4 Nov 2026): the stud stack
+  studs: "stud stack: 2 of the 4 dearest from the top-total game when it's close (spread under 4.5); props, calibrated otherwise",
+  studcore: "stud method: the stud stack + 3 of the slate's 5 best values in every team on stud nights; props, calibrated otherwise",
+  // amendment 16v (6 Nov 2026): the Raw props + 8/10 setup
+  props8: "raw props, no player in more than 8 of 10 teams (the Raw props + 8/10 setup)",
+  // amendment 32 (11 Nov 2026): the slate-size models, fitted to 20 Oct-10 Nov (hindsight there)
+  fit7: "7+ games model, first version (fitted to 20 Oct-10 Nov)", fit7b: "7+ games model, second version (fitted to 21 Oct-11 Nov, so those nights are hindsight; its test is from 13 Nov)", fit46: "4-6 games model, first version (retired 13 Nov)", fit46b: "4-6 games model, second version (fitted to 25 Oct-12 Nov; graded from 13 Nov)", fit23: "2-3 games model (fitted to 20 Oct-10 Nov)",
+  fitsize: "slate-size model: the model for the slate's size (fitted to 20 Oct-10 Nov)",
+  // amendment 43 (21 Nov 2026): the new band setup (F85), graded from 20 Nov, not built for play
+  bandsize: "new band setup: 2 / 3-6 / 7+ games, a model fitted to each (fitted to 20 Oct-19 Nov; its test is from 20 Nov)",
+  band7: "new 7+ model on 7+ game slates, props calibrated below 7 (fitted to 20 Oct-19 Nov; its test is from 20 Nov)",
+  // amendment 34 (11 Nov 2026): single game, half props
+  // amendment 60 (23 Nov 2026): half props with blowout games down, graded from 22 Nov
+  halfbl: "half props, players in a 10+ spread game down 5% (the blowout rule was chosen on 1-21 Nov, so those nights are hindsight; its test is from 22 Nov)",
+  // amendment 106 (27 Nov 2026): the 3-4 game method, the season backfilled
+  // amendment 109 (29 Nov 2026): the research build, a challenger
+  paper1: "research build: props calibrated; 4+ from one NBA team on 4-6 game slates, 5+ from one game on 7+ (from the papers and three seasons of the field; no setting from this season's results; a challenger, read on the scoreboard)",
+  propsstar: "props calibrated + star cover: each position's two best in 2+ of the ten teams (the 3-4 game method; chosen on this season's 3-4 game slates to 25 Nov, so those are hindsight; its test is from 26 Nov)",
+  sghalf: "single game: half props, half the calibrated sources (fitted to 20 Oct-10 Nov)",
+  sgclose: "single game: half props, close games only (spread under 4.5; fitted to 20 Oct-10 Nov)" };
+function boardTag(mix, whole) {
+  const t = mix === "100/0/0" ? "default" : mix === "33/33/33" ? "even" : mix === "fitted" ? "most accurate on earlier slates" : mix === "props" ? "bookmaker props where priced, else even split"
+    : mix === "props50" ? "half props, half even split" : mix === "propscal" ? "props, unpriced players scaled to the props" : SPREAD_TAGS[mix] || "";
+  if (whole) return t;
+  let short = t.split(/ \(|;/)[0];                  // the note up to its first bracket or semicolon
+  if (short.length > 56 && short.includes(":")) short = short.split(":")[0];
+  return short;
+}
+const boardName = (mix) => `<b>${mix}</b>${boardTag(mix) ? ` <span class="small mute">${boardTag(mix)}</span>` : ""}`;
+
 async function loadMeasure() {
   $("results").textContent = "Loading…";
   try {
@@ -1364,31 +1402,6 @@ async function loadMeasure() {
       if (!rows.length) { html += `<p class="mute">${r.mixes.some((m) => !!m.single === single && feeOk(m) && (size === "all" || m.bucket === size)) ? `No graded contest allowed ${x} teams per person yet.` : "Nothing graded yet."}</p>`; continue; }
       // top 10 by ROI, plus the default, the even split and your sliders wherever they rank
       // PREREG_sources amendment 8: upside from the three sources' disagreement
-      const SPREAD_TAGS = { high3: "highest of the three", upside3: "even split + half the sources' gap", median3: "middle of the three", low3: "lowest of the three",
-        // amendment 9: single game, the captain from the 6 highest projected
-        propscal_c6: "props, calibrated; captain from the top 6", even_c6: "even split; captain from the top 6",
-        // amendment 10: single game, the captain is the favourite's best player
-        propscal_fav: "props, calibrated; captain = the favourite's star", even_fav: "even split; captain = the favourite's star",
-        // amendment 16 (4 Nov 2026): the stud stack
-        studs: "stud stack: 2 of the 4 dearest from the top-total game when it's close (spread under 4.5); props, calibrated otherwise",
-        studcore: "stud method: the stud stack + 3 of the slate's 5 best values in every team on stud nights; props, calibrated otherwise",
-        // amendment 16v (6 Nov 2026): the Raw props + 8/10 setup
-        props8: "raw props, no player in more than 8 of 10 teams (the Raw props + 8/10 setup)",
-        // amendment 32 (11 Nov 2026): the slate-size models, fitted to 20 Oct-10 Nov (hindsight there)
-        fit7: "7+ games model, first version (fitted to 20 Oct-10 Nov)", fit7b: "7+ games model, second version (fitted to 21 Oct-11 Nov, so those nights are hindsight; its test is from 13 Nov)", fit46: "4-6 games model, first version (retired 13 Nov)", fit46b: "4-6 games model, second version (fitted to 25 Oct-12 Nov; graded from 13 Nov)", fit23: "2-3 games model (fitted to 20 Oct-10 Nov)",
-        fitsize: "slate-size model: the model for the slate's size (fitted to 20 Oct-10 Nov)",
-        // amendment 43 (21 Nov 2026): the new band setup (F85), graded from 20 Nov, not built for play
-        bandsize: "new band setup: 2 / 3-6 / 7+ games, a model fitted to each (fitted to 20 Oct-19 Nov; its test is from 20 Nov)",
-        band7: "new 7+ model on 7+ game slates, props calibrated below 7 (fitted to 20 Oct-19 Nov; its test is from 20 Nov)",
-        // amendment 34 (11 Nov 2026): single game, half props
-        // amendment 60 (23 Nov 2026): half props with blowout games down, graded from 22 Nov
-        halfbl: "half props, players in a 10+ spread game down 5% (the blowout rule was chosen on 1-21 Nov, so those nights are hindsight; its test is from 22 Nov)",
-        // amendment 106 (27 Nov 2026): the 3-4 game method, the season backfilled
-        // amendment 109 (29 Nov 2026): the research build, a challenger
-        paper1: "research build: props calibrated; 4+ from one NBA team on 4-6 game slates, 5+ from one game on 7+ (from the papers and three seasons of the field; no setting from this season's results; a challenger, read on the scoreboard)",
-        propsstar: "props calibrated + star cover: each position's two best in 2+ of the ten teams (the 3-4 game method; chosen on this season's 3-4 game slates to 25 Nov, so those are hindsight; its test is from 26 Nov)",
-        sghalf: "single game: half props, half the calibrated sources (fitted to 20 Oct-10 Nov)",
-        sgclose: "single game: half props, close games only (spread under 4.5; fitted to 20 Oct-10 Nov)" };
       const pinned = (m) => m.mix === "100/0/0" || m.mix === "33/33/33" || m.mix === "fitted" || m.mix === "props" || m.mix === "props50" || m.mix === "propscal" || m.mix === "fitsize" || m.mix === "bandsize" || m.mix === "band7" || m.mix === "halfbl" || m.mix === "propsstar" || SPREAD_TAGS[m.mix] || m.mix === curMix || m.wins > 0 || m.top10 > 0;
       const show = $("allmixes").checked ? rows : rows.filter((m, k) => k < 10 || pinned(m));
       const tag = (m) => (m.mix === "100/0/0" ? " <span class='mute small'>default</span>" : "") + (m.mix === "33/33/33" ? " <span class='mute small'>even</span>" : "") + (m.mix === "fitted" ? " <span class='mute small'>most accurate on earlier slates</span>" : "") + (m.mix === "props" ? " <span class='mute small'>bookmaker props where priced, else even split</span>" : "") + (m.mix === "props50" ? " <span class='mute small'>half props, half even split</span>" : "") + (m.mix === "propscal" ? " <span class='mute small'>props, unpriced players scaled to the props</span>" : "") + (SPREAD_TAGS[m.mix] ? ` <span class='mute small'>${SPREAD_TAGS[m.mix]}</span>` : "") + (m.mix === curMix ? " <span class='mute small'>your sliders</span>" : "");
@@ -1483,7 +1496,7 @@ async function loadMeasure() {
         if (!L.length) return;
         const what = (z) => (z.single ? "Single game" : `${z.n_games}-game slate`) + (rg[0] === rg[1] ? "" : ` · ${z.slate_date}`);
         host.innerHTML = `<div class="card" style="border-color:var(--ok)"><h2>Best team <span class="small mute">${period} · the top score among every method's first ${x} team${x > 1 ? "s" : ""}</span></h2>`
-          + L.map((z, i) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span><b>${what(z)}</b>: <b class="ok">${z.score.toFixed(1)}</b> points <span class="small mute">${methodWords(z.mix)}</span></span><button class="mk bteam" data-i="${i}">Show team</button></div>`).join("") + `</div>`;
+          + L.map((z, i) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span><b>${what(z)}</b>: <b class="ok">${z.score.toFixed(1)}</b> points <span class="small">${boardName(z.mix)}</span></span><button class="mk bteam" data-i="${i}">Show team</button></div>`).join("") + `</div>`;
         host.querySelectorAll(".bteam").forEach((b) => b.onclick = () => showBestTeam(L[+b.dataset.i], what(L[+b.dataset.i]), x));
       }).catch(() => {});
     }
@@ -1515,15 +1528,11 @@ function trending(r7, x, size, single, span, games, fee) {
   const isMix = (m) => /^\d+\/\d+\/\d+$/.test(m) && m !== "33/33/33";
   const what = single ? "Single game" : games ? `${games}-game slates` : size === "all" ? "Multi-game, every size" : { "2": "2-game slates", "3-4": "3–4 game slates", "5-8": "5–8 game slates", "9+": "9+ game slates" }[size];
   const prim = buckets.length === 1 ? { single: "sghalf", "2": "fit23", "3-4": "propsstar", "5-8": "halfbl", "9+": "fit7b" }[buckets[0]] : null;
-  const name = (z) => {
-    if (isMix(z.mix)) { const w = z.mix.split("/"); return `Blend: DC ${w[0]} / BM ${w[1]} / RW ${w[2]}`; }
-    const w = z.mix === "33/33/33" ? "Even split of the three sources" : methodWords(z.mix).replace(/^the /, "");
-    return (z.mix === prim ? "★ " : "") + w.charAt(0).toUpperCase() + w.slice(1);
-  };
+  const name = (z) => (z.mix === prim ? "★ " : "") + boardName(z.mix);
   const pct = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
-  const row = (z, i) => `<tr><td class="l" style="white-space:normal"><span class="small mute">${i + 1}</span> <b>${name(z)}</b></td><td><b class="${z.roi >= 0 ? "ok" : "bad"}">${pct(z.roi)}</b></td><td>${Math.round(100 * z.pp)}% <span class="small mute">${z.profited} of ${z.contests}</span></td></tr>`;
+  const row = (z, i) => `<tr><td class="l" style="white-space:normal"><span class="small mute">${i + 1}</span> ${name(z)}</td><td><b class="${z.roi >= 0 ? "ok" : "bad"}">${pct(z.roi)}</b></td><td>${Math.round(100 * z.pp)}% <span class="small mute">${z.profited} of ${z.contests}</span></td></tr>`;
   const arrow = (k) => (all ? (sortBy === k ? " ▾" : "") : "");
-  const table = (rows) => `<div class="tablewrap" style="max-height:${all ? "60vh" : "none"}"><table><thead><tr><th class="l">Method or blend</th><th${all ? ' data-ts="roi" style="cursor:pointer"' : ""}>ROI${arrow("roi")}</th><th${all ? ' data-ts="pp" style="cursor:pointer"' : ""}>in profit${arrow("pp")}</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>`;
+  const table = (rows) => `<div class="tablewrap" style="max-height:${all ? "60vh" : "none"}"><table><thead><tr><th class="l">DC/BM/RW</th><th${all ? ' data-ts="roi" style="cursor:pointer"' : ""}>ROI${arrow("roi")}</th><th${all ? ' data-ts="pp" style="cursor:pointer"' : ""}>in profit${arrow("pp")}</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>`;
   const byRoi = (a, b) => b.roi - a.roi || b.contests - a.contests, byPp = (a, b) => b.pp - a.pp || b.roi - a.roi;
   const agg = {};
   for (const m of r7.mixes || []) {
@@ -1540,16 +1549,10 @@ function trending(r7, x, size, single, span, games, fee) {
     : `<h3 style="margin:8px 0 4px">Highest return</h3>${table([...Q].sort(byRoi).slice(0, 5))}<h3 style="margin:10px 0 4px">Most often in profit</h3>${table([...Q].sort(byPp).slice(0, 5))}`;
   return head + `<div class="row small" style="margin-top:6px"><button class="mk trendall ${all ? "on" : ""}">${all ? "Show the top five" : `Show all ${L.length}, ranked`}</button><span class="mute">${all ? "Tap ROI or in profit to sort." : `${most} contest${most === 1 ? "" : "s"} in the week.`}</span></div>
     ${body}
-    <p class="small mute" style="margin:8px 0 0">${all ? "" : `The best five of every method and blend that played ${need}+ of the week's ${most} contests. `}In profit = got back more than it cost.${prim ? " ★ = this size's primary." : ""} A week is a hot run, not proof.</p></div>`;
+    <p class="small mute" style="margin:8px 0 0">${all ? "" : `The best five of everything on the board that played ${need}+ of the week's ${most} contests. `}In profit = got back more than it cost.${prim ? " ★ = this size's primary." : ""} A week is a hot run, not proof.</p></div>`;
 }
 
 // the best team's pop-up: each player's name, price and score, then where it would have finished
-const METHOD_WORDS = { fit23: "the 2-3 games model", fit46b: "the 4-6 games model", fit46: "the first 4-6 games model", fit7b: "the 7+ games model", fit7: "the first 7+ games model",
-  fitsize: "the slate-size model", bandsize: "the band setup", band7: "the band 7+ model", halfbl: "Half props, blowouts down", halfnb: "Half props, no blowout cut", half4: "Half props, differ by 4",
-  propscal: "Props calibrated", propsstar: "Props calibrated + star cover", props: "Raw props", props50: "Half props", props8: "Raw props, max 8 of 10", paper1: "the research build",
-  studcore: "the Stud method", studs: "the stud stack", fitted: "the most accurate blend", sghalf: "Single game: half props", sgclose: "Single game: half props, close games",
-  high3: "the highest of the three sources", upside3: "the even split plus half the sources' gap", median3: "the middle of the three sources", low3: "the lowest of the three sources" };
-const methodWords = (m) => /^\d+\/\d+\/\d+$/.test(m) ? `the ${m} DC/BM/RW mix` : METHOD_WORDS[m] || m;
 function showBestTeam(z, what, x) {
   let d = $("teamdlg");
   if (!d) {
@@ -1560,10 +1563,9 @@ function showBestTeam(z, what, x) {
   }
   const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
   const P = z.players || [], price = P.reduce((t, p) => t + +p.salary, 0);
-  const mixWord = methodWords(z.mix);
   d.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0">Best team <span class="small mute">${what}</span></h2><button class="mk dlgclose" aria-label="Close">Close</button></div>
     <p style="margin:8px 0;font-size:16px"><b class="ok">${(+z.score).toFixed(1)}</b> points · $${price.toLocaleString()}</p>
-    <p class="small mute" style="margin:0 0 8px">Team ${z.team} of ${mixWord}${z.same > 1 ? `, also built by ${z.same - 1} other method${z.same > 2 ? "s" : ""}` : ""}. DraftStars' settled scores.</p>
+    <p class="small mute" style="margin:0 0 8px">Team ${z.team} of ${boardName(z.mix)}${z.same > 1 ? `, also built by ${z.same - 1} other method${z.same > 2 ? "s" : ""}` : ""}. DraftStars' settled scores.</p>
     <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Player</th><th class="l">Pos</th><th>Price</th><th>Score</th></tr></thead><tbody>`
     + P.map((p) => `<tr><td class="l" style="white-space:normal"><b>${p.name}</b>${p.cap ? ' <span class="pill">captain ×1.5</span>' : ""} <span class="small mute">${p.team || ""}</span></td><td class="l">${p.pos || ""}</td><td>$${(+p.salary).toLocaleString()}</td><td><b>${(+p.score).toFixed(1)}</b></td></tr>`).join("")
     + `<tr><td class="l"><b>Team</b></td><td></td><td><b>$${price.toLocaleString()}</b></td><td><b>${(+z.score).toFixed(1)}</b></td></tr></tbody></table></div>`
@@ -1624,13 +1626,12 @@ function insights(r, x, size, single) {
   // the summary (owner, 30 Nov 2026: "A lot of text at the top ... A summary is fine"): each slate size's primary
   // method at each fee; the longer read (going well, not going well, the sources alone, blends) folds away under it
   const PRIM = { single: "sghalf", "2": "fit23", "3-4": "propsstar", "5-8": "halfbl", "9+": "fit7b" };
-  const PNAME = { sghalf: "Single game: half props", fit23: "2-3 games model", propsstar: "Props calibrated + star cover", halfbl: "Half props, blowouts down", fit7b: "7+ games model" };
   const BN = { single: "Single game", "2": "2 games", "3-4": "3–4 games", "5-8": "5–8 games", "9+": "9+ games" };
   const feeCell = (b, fee) => {
     const z = (r.mixes || []).filter((m) => +m.k === x && m.mix === PRIM[b] && m.bucket === b && +m.fee === fee).reduce((t, m) => ({ cost: t.cost + m.cost, won: t.won + m.won, contests: t.contests + m.contests }), { cost: 0, won: 0, contests: 0 });
     return z.cost ? `<b class="${z.won >= z.cost ? "ok" : "bad"}">${pct(z.won / z.cost - 1)}</b> <span class="small mute">${z.contests}</span>` : `<span class="mute">—</span>`;
   };
-  const sumRows = (size === "all" && !single ? [...buckets, "single"] : buckets).map((b) => `<tr><td class="l" style="white-space:normal"><span class="small mute">${r.games && b !== "single" ? r.games + "-game slates" : BN[b]}</span><br><b>★ ${PNAME[PRIM[b]]}</b>${b === "2" || b === "9+" ? " †" : ""}</td><td>${feeCell(b, r.fee || 15)}</td></tr>`).join("");
+  const sumRows = (size === "all" && !single ? [...buckets, "single"] : buckets).map((b) => `<tr><td class="l" style="white-space:normal"><span class="small mute">${r.games && b !== "single" ? r.games + "-game slates" : BN[b]}</span><br>★ ${boardName(PRIM[b])}${b === "2" || b === "9+" ? " †" : ""}</td><td>${feeCell(b, r.fee || 15)}</td></tr>`).join("");
   const dagger = buckets.some((b) => b === "2" || b === "9+") ? " † Includes the nights the model was fitted on, graded the generous way: overstated." : "";
   return `<div class="card" style="border-color:var(--acc)"><h2>${size === "all" ? "Summary" : title + ": summary"} <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest${size === "all" ? "" : ` · ${slates} slate${slates === 1 ? "" : "s"} graded`}</span></h2>
     <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Primary method</th><th>$${r.fee || 15} return <span class="small">· contests</span></th></tr></thead><tbody>${sumRows}</tbody></table></div>
