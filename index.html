@@ -1362,6 +1362,7 @@ async function loadMeasure() {
     }
     const inRange = (d) => !rg || (d >= rg[0] && d <= rg[1]);
     const period = rg ? (rg[0] === rg[1] ? rg[0] : `${rg[0]} to ${rg[1]}`) : "all dates";
+    const shortTap = !!rg && (Date.parse(rg[1]) - Date.parse(rg[0])) / 864e5 <= 2;   // one to three nights: a row tap opens its best team
     const cur = `${+$("w_dc").value}/${+$("w_bm").value}/${+$("w_rw").value}`;
     const t = { dc: +$("w_dc").value, bm: +$("w_bm").value, rw: +$("w_rw").value }; const tot = t.dc + t.bm + t.rw || 1;
     const curMix = [t.dc, t.bm, t.rw].map((x) => Math.round(100 * x / tot)).join("/");
@@ -1480,8 +1481,8 @@ async function loadMeasure() {
       const show = $("allmixes").checked ? rows : rows.filter((m, k) => k < 10 || pinned(m));
       const tag = (m) => (m.mix === "100/0/0" ? " <span class='mute small'>default</span>" : "") + (m.mix === "33/33/33" ? " <span class='mute small'>even</span>" : "") + (m.mix === "fitted" ? " <span class='mute small'>most accurate on earlier slates</span>" : "") + (m.mix === "props" ? " <span class='mute small'>bookmaker props where priced, else even split</span>" : "") + (m.mix === "props50" ? " <span class='mute small'>half props, half even split</span>" : "") + (m.mix === "propscal" ? " <span class='mute small'>props, unpriced players scaled to the props</span>" : "") + (SPREAD_TAGS[m.mix] ? ` <span class='mute small'>${SPREAD_TAGS[m.mix]}</span>` : "") + (m.mix === curMix ? " <span class='mute small'>your sliders</span>" : "");
       html += `<div class="tablewrap"><table><thead><tr><th class="c mob">rank</th><th class="l mixname">DC/BM/RW</th><th class="mob">slates</th><th class="mob">contests</th><th class="mob">in</th><th class="mob">back</th><th>profit</th><th>ROI</th><th title="contests where it got back more than it put in, out of all its contests">profitable</th><th title="contests where its best team would have finished 1st">1st</th><th title="contests of 100+ entries where its best team would have finished in the top 10">top 10</th><th class="l" title="best finish in a contest of 100+ entries">best</th></tr></thead><tbody>`
-        + show.map((m) => `<tr class="pnlrow ${m.mix === curMix ? "lock" : m.wins ? "win" : m.top10 ? "top" : ""}" data-mix="${m.mix}" data-single="${single ? 1 : 0}" data-fee="${fee}" title="Tap for this combo's profit night by night"><td class="c mute mob">${rows.indexOf(m) + 1}</td><td class="l mixname"><b>${m.mix}</b>${tag(m)}</td><td class="mob">${m.slates}</td><td class="mob">${m.contests}</td><td class="mob">$${m.cost.toFixed(0)}</td><td class="mob">$${m.won.toFixed(0)}</td><td class="${m.won - m.cost > 0 ? "ok" : "bad"}">${m.won - m.cost < 0 ? "−" : ""}$${Math.abs(m.won - m.cost).toFixed(0)}</td><td class="${m.roi > 0 ? "ok" : "bad"}"><b>${m.roi == null ? "" : (m.roi * 100).toFixed(0) + "%"}</b></td><td>${m.contests ? Math.round(100 * m.profited / m.contests) + "%" : ""} <span class="mute small">${m.profited}/${m.contests}</span></td><td>${m.wins ? "🏆 " + m.wins : ""}</td><td>${m.top10 || ""}</td><td class="l small">${m.best || ""}</td></tr>`).join("") + `</tbody></table></div>`
-        + `<p class="small mute">Tap a combo for its profit night by night. Profitable = contests where it got back more than it put in. 🏆 = contests where that combo's best team would have finished 1st; top 10 and best = contests of 100+ entries. Gold rows would have won something; pale rows made a top 10. They always show, even outside the top 10 by ROI.</p>`;
+        + show.map((m) => `<tr class="pnlrow ${m.mix === curMix ? "lock" : m.wins ? "win" : m.top10 ? "top" : ""}" data-mix="${m.mix}" data-single="${single ? 1 : 0}" data-fee="${fee}" title="${shortTap ? "Tap for this combo's best team" : "Tap for this combo's profit night by night"}"><td class="c mute mob">${rows.indexOf(m) + 1}</td><td class="l mixname"><b>${m.mix}</b>${tag(m)}</td><td class="mob">${m.slates}</td><td class="mob">${m.contests}</td><td class="mob">$${m.cost.toFixed(0)}</td><td class="mob">$${m.won.toFixed(0)}</td><td class="${m.won - m.cost > 0 ? "ok" : "bad"}">${m.won - m.cost < 0 ? "−" : ""}$${Math.abs(m.won - m.cost).toFixed(0)}</td><td class="${m.roi > 0 ? "ok" : "bad"}"><b>${m.roi == null ? "" : (m.roi * 100).toFixed(0) + "%"}</b></td><td>${m.contests ? Math.round(100 * m.profited / m.contests) + "%" : ""} <span class="mute small">${m.profited}/${m.contests}</span></td><td>${m.wins ? "🏆 " + m.wins : ""}</td><td>${m.top10 || ""}</td><td class="l small">${m.best || ""}</td></tr>`).join("") + `</tbody></table></div>`
+        + `<p class="small mute">${shortTap ? "<b>Tap a combo for its best team</b> (pick a longer range for its profit night by night)." : "Tap a combo for its profit night by night."} Profitable = contests where it got back more than it put in. 🏆 = contests where that combo's best team would have finished 1st; top 10 and best = contests of 100+ entries. Gold rows would have won something; pale rows made a top 10. They always show, even outside the top 10 by ROI.</p>`;
       const nights = Math.max(...rows.map((m) => m.slates));
       html += `<p class="small mute">${nights} slate(s) graded. ${nights < 40 ? "Descriptive only until 40 slates." : "The adoption bar applies (PREREG_sources.md)."}</p>`;
     }
@@ -1530,7 +1531,22 @@ async function loadMeasure() {
     });
     // a combo's running profit, night by night (owner, 27 Oct 2026: "a P&L graph when we
     // click on a combination, to see how it's trending"); tap again to close
+    // on one to three nights a tap opens that method's best team instead (owner, 1 Dec 2026: "if i had last night selected
+    // in measurement, and you clicked on any of the methods in the list, the best team would pop up")
     document.querySelectorAll("tr.pnlrow").forEach((tr) => tr.onclick = async () => {
+      if (shortTap) {
+        document.querySelectorAll("tr.pnlsel").forEach((r) => r.classList.remove("pnlsel"));
+        tr.classList.add("pnlsel");
+        const single = tr.dataset.single === "1";
+        showTeamMsg(`Loading ${tr.dataset.mix}…`);
+        try {
+          const bt = await api("/bestteam?" + new URLSearchParams({ from: rg[0], to: rg[1], k: String(x), size: single ? "single" : size === "single" ? "all" : size, mix: tr.dataset.mix, ...(games && !single ? { games: String(games) } : {}) }));
+          const L = (bt.slates || []).filter((z) => (z.players || []).length && !!z.single === single);
+          if (!L.length) return showTeamMsg(`No stored teams for <b>${tr.dataset.mix}</b> on ${period}.`);
+          showBestTeam(L, (z) => (z.single ? "Single game" : `${z.n_games}-game slate`) + (rg[0] === rg[1] ? "" : ` · ${z.slate_date}`), x, true);
+        } catch (e) { showTeamMsg(`<span class="bad">${e.message}</span>`); }
+        return;
+      }
       // the chart opens under the table (the table scrolls sideways on a phone); one per
       // table, tap the same combo again to close
       const wrap = tr.closest(".tablewrap"), open = wrap.nextElementSibling;
@@ -1632,7 +1648,7 @@ function trending(r7, x, size, single, span, games, fee) {
 }
 
 // the best team's pop-up: each player's name, price and score, then where it would have finished
-function showBestTeam(z, what, x) {
+function teamDialog() {
   let d = $("teamdlg");
   if (!d) {
     d = document.createElement("dialog"); d.id = "teamdlg";
@@ -1640,21 +1656,40 @@ function showBestTeam(z, what, x) {
     document.body.appendChild(d);
     d.addEventListener("click", (e) => { if (e.target === d || e.target.closest(".dlgclose")) d.close(); });
   }
-  const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
-  const P = z.players || [], price = P.reduce((t, p) => t + +p.salary, 0);
-  d.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0">Best team <span class="small mute">${what}</span></h2><button class="mk dlgclose" aria-label="Close">Close</button></div>
-    <p style="margin:8px 0;font-size:16px"><b class="ok">${(+z.score).toFixed(1)}</b> points · $${price.toLocaleString()}</p>
-    <p class="small mute" style="margin:0 0 8px">Team ${z.team} of ${boardName(z.mix)}${z.same > 1 ? `, also built by ${z.same - 1} other method${z.same > 2 ? "s" : ""}` : ""}. DraftStars' settled scores.</p>
-    <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Player</th><th class="l">Pos</th><th>Price</th><th>Score</th></tr></thead><tbody>`
-    + P.map((p) => `<tr><td class="l" style="white-space:normal"><b>${p.name}</b>${p.cap ? ' <span class="pill">captain ×1.5</span>' : ""} <span class="small mute">${p.team || ""}</span></td><td class="l">${p.pos || ""}</td><td>$${(+p.salary).toLocaleString()}</td><td><b>${(+p.score).toFixed(1)}</b></td></tr>`).join("")
-    + `<tr><td class="l"><b>Team</b></td><td></td><td><b>$${price.toLocaleString()}</b></td><td><b>${(+z.score).toFixed(1)}</b></td></tr></tbody></table></div>`
-    + (z.contests || []).map((c) => `<p class="small" style="margin:8px 0 0"><b>$${+c.fee}</b> ${c.name}: ${c.place ? `would have placed <b>${ord(+c.place)}</b> of ${(+c.entries).toLocaleString()}` : `outside this contest's team limit`}${c.top != null ? `. The winner scored ${(+c.top).toFixed(1)}.` : "."}</p>`).join("");
-  if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  return d;
+}
+function placeTeamDialog(d) {
+  if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
   // the page can be wider than the phone (the tab row), so centre on what is actually on screen
   const vv = window.visualViewport, vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight;
   const w = Math.min(440, vw - 16);
   d.style.margin = "0"; d.style.width = w + "px"; d.style.maxHeight = (vh - 32) + "px";
   d.style.left = ((vv ? vv.offsetLeft : 0) + (vw - w) / 2) + "px"; d.style.top = ((vv ? vv.offsetTop : 0) + 16) + "px";
+}
+function showTeamMsg(html) {
+  const d = teamDialog();
+  d.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><p style="margin:0">${html}</p><button class="mk dlgclose" aria-label="Close">Close</button></div>`;
+  placeTeamDialog(d);
+}
+// z: one slate's best team, or a list of them (one a slate); what: its label, or a function of the slate; own: the
+// teams are one method's own best (a row tapped on the board), not the best over every method
+function showBestTeam(z, what, x, own) {
+  const d = teamDialog(), L = Array.isArray(z) ? z : [z], label = (q) => (typeof what === "function" ? what(q) : what);
+  const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+  const one = (q, i) => {
+    const P = q.players || [], price = P.reduce((t, p) => t + +p.salary, 0);
+    return `<div${i ? ' style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"' : ""}>
+    <p style="margin:8px 0;font-size:16px">${L.length > 1 || own ? `<b>${label(q)}</b>: ` : ""}<b class="ok">${(+q.score).toFixed(1)}</b> points · $${price.toLocaleString()}</p>
+    <p class="small mute" style="margin:0 0 8px">${own ? `Team ${q.team} of its first ${x}` : `Team ${q.team} of ${boardName(q.mix)}${q.same > 1 ? `, also built by ${q.same - 1} other method${q.same > 2 ? "s" : ""}` : ""}`}. DraftStars' settled scores.</p>
+    <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Player</th><th class="l">Pos</th><th>Price</th><th>Score</th></tr></thead><tbody>`
+    + P.map((p) => `<tr><td class="l" style="white-space:normal"><b>${p.name}</b>${p.cap ? ' <span class="pill">captain ×1.5</span>' : ""} <span class="small mute">${p.team || ""}</span></td><td class="l">${p.pos || ""}</td><td>$${(+p.salary).toLocaleString()}</td><td><b>${(+p.score).toFixed(1)}</b></td></tr>`).join("")
+    + `<tr><td class="l"><b>Team</b></td><td></td><td><b>$${price.toLocaleString()}</b></td><td><b>${(+q.score).toFixed(1)}</b></td></tr></tbody></table></div>`
+    + (q.contests || []).map((c) => `<p class="small" style="margin:8px 0 0"><b>$${+c.fee}</b> ${c.name}: ${c.place ? `${own ? "its best team" : "would have"} placed <b>${ord(+c.place)}</b> of ${(+c.entries).toLocaleString()}` : `outside this contest's team limit`}${c.top != null ? `. The winner scored ${(+c.top).toFixed(1)}.` : "."}</p>`).join("") + `</div>`;
+  };
+  d.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0">Best team <span class="small mute">${own ? "" : label(L[0])}</span></h2><button class="mk dlgclose" aria-label="Close">Close</button></div>`
+    + (own ? `<p class="small" style="margin:6px 0 0">${boardName(L[0].mix)}</p>` : "") + L.map(one).join("");
+  placeTeamDialog(d);
+  d.scrollTop = 0;
 }
 
 // What the results say (owner, 4 Nov 2026: "what is going well? And why? What is not going
