@@ -34,12 +34,15 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    the bookkeeping columns (rank, slates, contests, in, back) folded away under 640px */
 #results table{font-size:12px}#results th,#results td{padding:5px 6px}
 @media (max-width:640px){
-  #results table{font-size:11px}#results th,#results td{padding:4px 5px}
+  #results table{font-size:11px}#results th,#results td{padding:4px 3px}#results th{white-space:normal;vertical-align:bottom}
   #results .mob{display:none}
   #results td.mixname,#results th.mixname{position:sticky;left:0;z-index:2;max-width:140px;white-space:normal;background:var(--card);box-shadow:inset -1px 0 0 var(--line)}
   #results th.mixname{background:var(--head);z-index:3}
   #results tbody tr:nth-child(even) td.mixname{background:var(--zebra)}
   #results td.mixname .small{display:block;font-size:10px;line-height:1.2}
+  #results td.mixname{white-space:nowrap;letter-spacing:-.2px}
+  .tip{border:0;background:none;color:var(--acc);padding:0 0 0 1px;margin:0;font-size:12px;line-height:1;cursor:help;vertical-align:baseline}
+  .tipbox{position:absolute;z-index:60;max-width:280px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 }
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -1507,9 +1510,9 @@ async function loadMeasure() {
       // PREREG_sources amendment 8: upside from the three sources' disagreement
       const pinned = (m) => m.mix === "100/0/0" || m.mix === "33/33/33" || m.mix === "fitted" || m.mix === "props" || m.mix === "props50" || m.mix === "propscal" || m.mix === "fitsize" || m.mix === "bandsize" || m.mix === "band7" || m.mix === "halfbl" || m.mix === "propsstar" || SPREAD_TAGS[m.mix] || m.mix === curMix || m.wins > 0 || m.top10 > 0;
       const show = $("allmixes").checked ? rows : rows.filter((m, k) => k < 10 || pinned(m));
-      const tag = (m) => (m.mix === "100/0/0" ? " <span class='mute small'>default</span>" : "") + (m.mix === "33/33/33" ? " <span class='mute small'>even</span>" : "") + (m.mix === "fitted" ? " <span class='mute small'>most accurate on earlier slates</span>" : "") + (m.mix === "props" ? " <span class='mute small'>bookmaker props where priced, else even split</span>" : "") + (m.mix === "props50" ? " <span class='mute small'>half props, half even split</span>" : "") + (m.mix === "propscal" ? " <span class='mute small'>props, unpriced players scaled to the props</span>" : "") + (SPREAD_TAGS[m.mix] ? ` <span class='mute small'>${SPREAD_TAGS[m.mix]}</span>` : "") + (m.mix === curMix ? " <span class='mute small'>your sliders</span>" : "");
+      const tag = (m) => { const t = boardTag(m.mix, true); return (t ? `<button class="tip" type="button" data-tip="${t.replace(/"/g, "&quot;")}" title="${t.replace(/"/g, "&quot;")}" aria-label="What ${m.mix} is">ⓘ</button>` : "") + (m.mix === curMix ? " <span class='mute small'>your sliders</span>" : ""); };
       html += `<div class="tablewrap"><table><thead><tr><th class="c mob">rank</th><th class="l mixname">DC/BM/RW</th><th class="mob">slates</th><th class="mob">contests</th><th class="mob">in</th><th class="mob">back</th><th>profit</th><th>ROI</th><th title="contests where it got back more than it put in, out of all its contests">profitable</th><th title="contests where its best team would have finished 1st">1st</th><th title="contests of 100+ entries where its best team would have finished in the top 10">top 10</th><th class="l" title="best finish in a contest of 100+ entries">best</th></tr></thead><tbody>`
-        + show.map((m) => `<tr class="pnlrow ${m.mix === curMix ? "lock" : m.wins ? "win" : m.top10 ? "top" : ""}" data-mix="${m.mix}" data-single="${single ? 1 : 0}" data-fee="${fee}" title="${shortTap ? "Tap for this combo's best team" : "Tap for this combo's profit night by night"}"><td class="c mute mob">${rows.indexOf(m) + 1}</td><td class="l mixname"><b>${m.mix}</b>${tag(m)}</td><td class="mob">${m.slates}</td><td class="mob">${m.contests}</td><td class="mob">$${m.cost.toFixed(0)}</td><td class="mob">$${m.won.toFixed(0)}</td><td class="${m.won - m.cost > 0 ? "ok" : "bad"}">${m.won - m.cost < 0 ? "−" : ""}$${Math.abs(m.won - m.cost).toFixed(0)}</td><td class="${m.roi > 0 ? "ok" : "bad"}"><b>${m.roi == null ? "" : (m.roi * 100).toFixed(0) + "%"}</b></td><td>${m.contests ? Math.round(100 * m.profited / m.contests) + "%" : ""} <span class="mute small">${m.profited}/${m.contests}</span></td><td>${m.wins ? "🏆 " + m.wins : ""}</td><td>${m.top10 || ""}</td><td class="l small">${m.best || ""}</td></tr>`).join("") + `</tbody></table></div>`
+        + show.map((m) => `<tr class="pnlrow ${m.mix === curMix ? "lock" : m.wins ? "win" : m.top10 ? "top" : ""}" data-mix="${m.mix}" data-single="${single ? 1 : 0}" data-fee="${fee}" title="${shortTap ? "Tap for this combo's best team" : "Tap for this combo's profit night by night"}"><td class="c mute mob">${rows.indexOf(m) + 1}</td><td class="l mixname"><b>${m.mix}</b>${tag(m)}</td><td class="mob">${m.slates}</td><td class="mob">${m.contests}</td><td class="mob">$${m.cost.toFixed(0)}</td><td class="mob">$${m.won.toFixed(0)}</td><td class="${m.won - m.cost > 0 ? "ok" : "bad"}">${m.won - m.cost < 0 ? "−" : ""}$${Math.abs(m.won - m.cost).toFixed(0)}</td><td class="${m.roi > 0 ? "ok" : "bad"}"><b>${m.roi == null ? "" : (m.roi * 100).toFixed(0) + "%"}</b></td><td>${m.contests ? Math.round(100 * m.profited / m.contests) + "%" : ""}<span class="mute small" style="display:block">${m.profited}/${m.contests}</span></td><td>${m.wins ? "🏆 " + m.wins : ""}</td><td>${m.top10 || ""}</td><td class="l small">${String(m.best || "").replace(/ of (.+)$/, '<span class="mute" style="display:block">of $1</span>')}</td></tr>`).join("") + `</tbody></table></div>`
         + `<p class="small mute">${shortTap ? "<b>Tap a combo for its best team</b> (pick a longer range for its profit night by night)." : "Tap a combo for its profit night by night."} Profitable = contests where it got back more than it put in. 🏆 = contests where that combo's best team would have finished 1st; top 10 and best = contests of 100+ entries. Gold rows would have won something; pale rows made a top 10. They always show, even outside the top 10 by ROI.</p>`;
       const nights = Math.max(...rows.map((m) => m.slates));
       html += `<p class="small mute">${nights} slate(s) graded. ${nights < 40 ? "Descriptive only until 40 slates." : "The adoption bar applies (PREREG_sources.md)."}</p>`;
@@ -1679,6 +1682,20 @@ function trending(r7, x, size, single, span, games, fee) {
 // DraftStars scores come in quarters (a rebound is 1.25) and a captain's in eighths: show them exactly, not to one
 // place (owner, 2 Dec 2026: "How they scoring .8s?" on 36.75 shown as 36.8)
 const pts = (v) => { const t = (+v).toFixed(3).replace(/0+$/, ""); return t.endsWith(".") ? t + "0" : t; };
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest(".tip");
+  const open = document.querySelector(".tipbox");
+  if (open && (!b || open.dataset.for === b.dataset.tip)) { open.remove(); if (b) { e.stopPropagation(); e.preventDefault(); } return; }
+  if (open) open.remove();
+  if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  const box = document.createElement("div"); box.className = "tipbox"; box.dataset.for = b.dataset.tip; box.textContent = b.dataset.tip;
+  document.body.appendChild(box);
+  const r = b.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = Math.min(280, vw - 16);
+  box.style.maxWidth = w + "px";
+  box.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + vw - w - 8)) + "px";
+  box.style.top = (r.bottom + window.scrollY + 6) + "px";
+}, true);
 function teamDialog() {
   let d = $("teamdlg");
   if (!d) {
