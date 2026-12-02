@@ -1614,7 +1614,7 @@ async function loadMeasure() {
         if (!L.length) return;
         const what = (z) => (z.single ? "Single game" : `${z.n_games}-game slate`) + (rg[0] === rg[1] ? "" : ` · ${z.slate_date}`);
         host.innerHTML = `<div class="card" style="border-color:var(--ok)"><h2>Best team <span class="small mute">${period} · the top score among every method's first ${x} team${x > 1 ? "s" : ""}</span></h2>`
-          + L.map((z, i) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span><b>${what(z)}</b>: <b class="ok">${z.score.toFixed(1)}</b> points <span class="small">${boardName(z.mix)}</span></span><button class="mk bteam" data-i="${i}">Show team</button></div>`).join("") + `</div>`;
+          + L.map((z, i) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span><b>${what(z)}</b>: <b class="ok">${pts(z.score)}</b> points <span class="small">${boardName(z.mix)}</span></span><button class="mk bteam" data-i="${i}">Show team</button></div>`).join("") + `</div>`;
         host.querySelectorAll(".bteam").forEach((b) => b.onclick = () => showBestTeam(L[+b.dataset.i], what(L[+b.dataset.i]), x));
       }).catch(() => {});
     }
@@ -1676,6 +1676,9 @@ function trending(r7, x, size, single, span, games, fee) {
 }
 
 // the best team's pop-up: each player's name, price and score, then where it would have finished
+// DraftStars scores come in quarters (a rebound is 1.25) and a captain's in eighths: show them exactly, not to one
+// place (owner, 2 Dec 2026: "How they scoring .8s?" on 36.75 shown as 36.8)
+const pts = (v) => { const t = (+v).toFixed(3).replace(/0+$/, ""); return t.endsWith(".") ? t + "0" : t; };
 function teamDialog() {
   let d = $("teamdlg");
   if (!d) {
@@ -1707,12 +1710,12 @@ function showBestTeam(z, what, x, own) {
   const one = (q, i) => {
     const P = q.players || [], price = P.reduce((t, p) => t + +p.salary, 0);
     return `<div${i ? ' style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"' : ""}>
-    <p style="margin:8px 0;font-size:16px">${L.length > 1 || own ? `<b>${label(q)}</b>: ` : ""}<b class="ok">${(+q.score).toFixed(1)}</b> points · $${price.toLocaleString()}</p>
+    <p style="margin:8px 0;font-size:16px">${L.length > 1 || own ? `<b>${label(q)}</b>: ` : ""}<b class="ok">${pts(q.score)}</b> points · $${price.toLocaleString()}</p>
     <p class="small mute" style="margin:0 0 8px">${own ? `Team ${q.team} of its first ${x}` : `Team ${q.team} of ${boardName(q.mix)}${q.same > 1 ? `, also built by ${q.same - 1} other method${q.same > 2 ? "s" : ""}` : ""}`}. DraftStars' settled scores.</p>
     <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Player</th><th class="l">Pos</th><th>Price</th><th>Score</th></tr></thead><tbody>`
-    + P.map((p) => `<tr><td class="l" style="white-space:normal"><b>${p.name}</b>${p.cap ? ' <span class="pill">captain ×1.5</span>' : ""} <span class="small mute">${p.team || ""}</span></td><td class="l">${p.pos || ""}</td><td>$${(+p.salary).toLocaleString()}</td><td><b>${(+p.score).toFixed(1)}</b></td></tr>`).join("")
-    + `<tr><td class="l"><b>Team</b></td><td></td><td><b>$${price.toLocaleString()}</b></td><td><b>${(+q.score).toFixed(1)}</b></td></tr></tbody></table></div>`
-    + (q.contests || []).map((c) => `<p class="small" style="margin:8px 0 0"><b>$${+c.fee}</b> ${c.name}: ${c.place ? `${own ? "its best team" : "would have"} placed <b>${ord(+c.place)}</b> of ${(+c.entries).toLocaleString()}` : `outside this contest's team limit`}${c.top != null ? `. The winner scored ${(+c.top).toFixed(1)}.` : "."}</p>`).join("") + `</div>`;
+    + P.map((p) => `<tr><td class="l" style="white-space:normal"><b>${p.name}</b>${p.cap ? ' <span class="pill">captain ×1.5</span>' : ""} <span class="small mute">${p.team || ""}</span></td><td class="l">${p.pos || ""}</td><td>$${(+p.salary).toLocaleString()}</td><td><b>${pts(p.score)}</b></td></tr>`).join("")
+    + `<tr><td class="l"><b>Team</b></td><td></td><td><b>$${price.toLocaleString()}</b></td><td><b>${pts(q.score)}</b></td></tr></tbody></table></div>`
+    + (q.contests || []).map((c) => `<p class="small" style="margin:8px 0 0"><b>$${+c.fee}</b> ${c.name}: ${c.place ? `${own ? "its best team" : "would have"} placed <b>${ord(+c.place)}</b> of ${(+c.entries).toLocaleString()}` : `outside this contest's team limit`}${c.top != null ? `. The winner scored ${pts(c.top)}.` : "."}</p>`).join("") + `</div>`;
   };
   d.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0">Best team <span class="small mute">${own ? "" : label(L[0])}</span></h2><button class="mk dlgclose" aria-label="Close">Close</button></div>`
     + (own ? `<p class="small" style="margin:6px 0 0">${boardName(L[0].mix)}</p>` : "") + L.map(one).join("");
