@@ -166,6 +166,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
         <p id="markline" class="small mute" style="margin:6px 0 0"></p>
         <div class="row" style="margin-top:8px"><button id="build" class="p" style="flex:1 1 auto;padding:13px;font-size:16px">Build lineups</button></div>
         <p id="buildmsg" class="mute small" style="margin:6px 0 0"></p>
+        <div class="row" style="margin-top:8px"><button id="projcsv" title="The projections this method would build on, in the 12-column file the Fantasy Insider Cruncher imports">Download projections (for the Fantasy Insider Cruncher)</button></div>
       </div></div>
       <details id="adv" style="margin-top:10px">
         <summary class="small"><b>Settings</b> <span class="mute">you don't need these: the method sets them. Change one and the method becomes Custom.</span></summary>
@@ -1205,6 +1206,31 @@ function showDsForm() {
     catch (e) { $("dssave").disabled = false; $("dsacct").insertAdjacentHTML("beforeend", `<p class="bad">${e.message}</p>`); }
   };
 }
+// the projections as the Fantasy Insider Cruncher imports them (owner, 2 Dec 2026, Jack's question: "is it crunching like
+// that of the Draftstars Cruncher?"; "we used to import our projections before crunching"): DraftStars' 12-column slate
+// layout (src/dfs/ds/__init__.py DS_COLUMNS, checked against the owner's 24-25 workbook), Projection = the number the
+// method on screen would build on (a slate-size model's own number when it is on); SD, Floor and Ceiling left blank
+function projNumbers() {
+  const fit = $("fitmode").checked ? fitPlan() : null;
+  const m = new Map(solverPool().map((p) => [p.i, fit ? fit.num.get(p.i) || 0 : p.mean]));
+  if (fit) for (const i of fit.ban) m.set(i, 0);
+  return m;
+}
+function projCsvText() {
+  const num = projNumbers();
+  const q = (v) => { const t = v == null ? "" : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const head = ["ID", "Name", "Team", "Opponent", "Status", "Price", "Projection", "SD", "Floor", "Ceiling", "Position", "Position2"];
+  const rows = S.pool.filter((p) => p.salary).map((p) => {
+    const v = num.get(p.i);
+    return [p.ds_id, p.name, p.team, p.opponent, p.status, p.salary, v > 0 ? v.toFixed(2) : "", "", "", "", (p.posList || [])[0] || "", (p.posList || [])[1] || ""].map(q).join(",");
+  });
+  return [head.join(","), ...rows].join("\n");
+}
+$("projcsv").onclick = () => {
+  if (!S.slate) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([projCsvText()], { type: "text/csv" }));
+  a.download = `${S.slate.contest.contest_id}-${new Date().toISOString().slice(11, 16).replace(":", "")}-projections.csv`; a.click();
+};
 $("csv").onclick = () => {
   recordBuild().catch(() => {});
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csvText()], { type: "text/csv" }));
