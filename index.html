@@ -644,7 +644,8 @@ function isOut(p) { return p.status && /out|inj|susp|ir\b/i.test(String(p.status
 const STUD_SPREAD = 4.5, CORE_N = 5, CORE_MIN = 15;
 // the stud method's own line is 5.5 (owner, 3 Dec 2026: "Move to 5.5", after F123: on the season's 57 slates it differs from
 // 4.5 on one slate, 23 Oct, and did better there; 6.5 and 7.5 finished worse). STUD_SPREAD stays 4.5 for the fit models'
-// close-game rule and the single-game close-games line, as Measurement builds them; Measurement's studcore stays at 4.5.
+// close-game rule and the single-game close-games line, as Measurement builds them; Measurement's studs and studcore
+// moved to 5.5 the same day (owner: "Update measurement to 5.5 too").
 const STUD_METHOD_SPREAD = 5.5;
 // how much of the slate the books have priced: players $8k+ with a line, out of all $8k+
 // (owner, 9 Nov 2026); a build keeps it, the Swaps tab compares it with now
@@ -1324,8 +1325,8 @@ const SPREAD_TAGS = { high3: "highest of the three", upside3: "even split + half
   // amendment 10: single game, the captain is the favourite's best player
   propscal_fav: "props, calibrated; captain = the favourite's star", even_fav: "even split; captain = the favourite's star",
   // amendment 16 (4 Nov 2026): the stud stack
-  studs: "stud stack: 2 of the 4 dearest from the top-total game when it's close (spread under 4.5); props, calibrated otherwise",
-  studcore: "stud method: the stud stack + 3 of the slate's 5 best values in every team on stud nights; props, calibrated otherwise",
+  studs: "stud stack: 2 of the 4 dearest from the top-total game when it's close (spread under 5.5 since 3 Dec 2026; 4.5 before); props, calibrated otherwise",
+  studcore: "stud method: the stud stack + 3 of the slate's 5 best values in every team on stud nights (top-total game's spread under 5.5 since 3 Dec 2026; 4.5 before); props, calibrated otherwise",
   // amendment 16v (6 Nov 2026): the Raw props + 8/10 setup
   props8: "raw props, no player in more than 8 of 10 teams (the Raw props + 8/10 setup)",
   // amendment 32 (11 Nov 2026): the slate-size models, fitted to 20 Oct-10 Nov (hindsight there)
