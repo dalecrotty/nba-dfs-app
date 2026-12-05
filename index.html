@@ -322,6 +322,30 @@ async function loadHealth() {
   } catch (e) { el.className = "small warn"; el.textContent = "health check failed"; }
 }
 setInterval(loadHealth, 5 * 60 * 1000);
+// a new version of the page (owner, 6 Dec 2026: the phone kept running the page from before the 5 Dec primaries change,
+// 11 hours after it was published): the page's own scripts against the published copy's, at start, every five minutes
+// and whenever the app comes back to the front; a difference shows a banner that reloads the page
+function scriptsOf(doc) { return [...doc.querySelectorAll("script:not([src])")].map((x) => x.textContent).join("\n"); }
+let pageUpdateShown = false;
+async function checkPageUpdate() {
+  if (pageUpdateShown || !/^https?:/.test(location.protocol)) return;
+  try {
+    const r = await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const fresh = scriptsOf(new DOMParser().parseFromString(await r.text(), "text/html"));
+    if (!fresh || fresh === scriptsOf(document)) return;
+    pageUpdateShown = true;
+    const b = document.createElement("button");
+    b.id = "pageupdate";
+    b.textContent = "⟳ The app has been updated. Tap to reload.";
+    b.style.cssText = "display:block;width:100%;margin:0;padding:12px;border:0;border-radius:0;background:var(--acc);color:#fff;font-weight:600;position:sticky;top:0;z-index:50";
+    b.onclick = () => location.reload();
+    document.body.prepend(b);
+  } catch (e) { /* offline or blocked: try again later */ }
+}
+setTimeout(checkPageUpdate, 3000);
+setInterval(checkPageUpdate, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkPageUpdate(); });
 async function attachLines(s) {
   if (!s || !s.contest || !s.contest.slate_date) return;      // single game too (its close-game line and the favourite's-star captain)
   try {
