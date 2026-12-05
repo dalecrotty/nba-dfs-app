@@ -9,7 +9,8 @@
 // [{ids, k}] = at least k of these players in the lineup (the stud method,
 // owner 4 Nov 2026: 2 of the 4 studs and 3 of the 5 best values).
 // `minFromGame`: at least k players from ONE game, any game (the slate-size
-// models, owner 11 Nov 2026; FINDINGS F75-F76).
+// models, owner 11 Nov 2026; FINDINGS F75-F76). `atMost`: [{ids, k}] = at most k
+// of these players (Midtier madness, owner 6 Dec 2026: exactly one player under $8k).
 //
 // pool: [{i, name, team, game, pos: ["PG","SG"], salary, mean}]
 // rules: {cap, slots: {PG:2,...}, maxPerTeam, captain, captainMult, captainSalaryMult}
@@ -20,7 +21,7 @@
   const SLOT_ORDER = ["PG", "SG", "SF", "PF", "C"];
 
   function lp(pool, rules, opts) {
-    const { locked = [], banned = new Set(), avoid = [], minDiff = 3, maxGames = null, games = null, maxPerTeam = null, require = [], minFromGame = null, capBanned = null } = opts || {};
+    const { locked = [], banned = new Set(), avoid = [], minDiff = 3, maxGames = null, games = null, maxPerTeam = null, require = [], atMost = [], minFromGame = null, capBanned = null } = opts || {};
     const lockedBy = new Map(locked.map(([i, s]) => [i, s]));
     const vars = [];                        // {name, i, slot, w}
     const cap = rules.captain;
@@ -67,6 +68,11 @@
       const vs = vars.filter((v) => ids.has(v.i));
       if (r.k > 0 && vs.length === 0) return null;
       if (vs.length) row(vs.map((v) => v.name).join(" + "), ">=", r.k);
+    }
+    for (const r of atMost) {                // at most k of these players
+      const ids = r.ids instanceof Set ? r.ids : new Set(r.ids);
+      const vs = vars.filter((v) => ids.has(v.i));
+      if (vs.length > r.k) row(vs.map((v) => v.name).join(" + "), "<=", r.k);
     }
     const gameVars = [];                     // y_g = 1 when any player of game g is used
     if (maxGames) {
