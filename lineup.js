@@ -20,7 +20,7 @@
   const SLOT_ORDER = ["PG", "SG", "SF", "PF", "C"];
 
   function lp(pool, rules, opts) {
-    const { locked = [], banned = new Set(), avoid = [], minDiff = 3, maxGames = null, games = null, maxPerTeam = null, require = [], minFromGame = null } = opts || {};
+    const { locked = [], banned = new Set(), avoid = [], minDiff = 3, maxGames = null, games = null, maxPerTeam = null, require = [], minFromGame = null, capBanned = null } = opts || {};
     const lockedBy = new Map(locked.map(([i, s]) => [i, s]));
     const vars = [];                        // {name, i, slot, w}
     const cap = rules.captain;
@@ -28,7 +28,8 @@
       if (banned.has(p.i) || !(p.mean > 0) && !lockedBy.has(p.i)) continue;
       if (games && games.size && !games.has(p.game) && !lockedBy.has(p.i)) continue;   // only the chosen games
       if (cap) {
-        vars.push({ name: `c${p.i}`, i: p.i, slot: "CAP", w: rules.captainMult * p.mean, sal: rules.captainSalaryMult * p.salary });
+        // capBanned: players who may not captain (Measurement's captain_banned; single-game captain rules, amendments 9-10)
+        if (!(capBanned && capBanned.has(p.i))) vars.push({ name: `c${p.i}`, i: p.i, slot: "CAP", w: rules.captainMult * p.mean, sal: rules.captainSalaryMult * p.salary });
         vars.push({ name: `f${p.i}`, i: p.i, slot: "FLEX", w: p.mean, sal: p.salary });
       } else {
         for (const s of p.pos) if (rules.slots[s]) vars.push({ name: `x${p.i}_${s}`, i: p.i, slot: s, w: p.mean, sal: p.salary });
