@@ -1053,6 +1053,11 @@ const METHODS = {
   propscal: { name: "Props calibrated", multi: 1, single: 1, line: "Bookmaker props where the books price a player; the three sources, scaled to the props, for the rest. The plainest build, with the longest record. The 3-4 game primary on 5-6 Dec 2026; from 7 Dec every multi-game slate size is on Half props, blowouts down (one method: picking by slate size did no better)." },
   propsstar: { name: "Props calibrated + star cover", multi: 1, line: "Props calibrated, and each position's two best players (ten stars) in at least two of the ten teams. The 3-4 game primary from 27 Nov to 4 Dec 2026; chosen on this season's nine 3-4 game $15 contests (+59% against Props calibrated's +29%), the same nights it was judged on, so its lead was in-sample. Props calibrated is the primary there from 5 Dec." },
   fit: { name: "Slate-size model", multi: 1, line: "" },
+  // the 2-3 games model on any slate size, as its own method (owner, 8 Dec 2026: "Against al advise, i want to run fit23
+  // today. Can you add it as a dropdown item?", a 4-game slate, where the slate-size model would build fit46b). The same
+  // as Slate-size model with "2-3 games model" picked under Settings; saved builds record fit23, so the swap alerts and
+  // the post-slate report price them on fit23's number. Not a primary.
+  fit23: { name: "2-3 games model (fit23), any slate size", multi: 1, line: "The 2-3 games model whatever the size of the slate (on a 4+ game slate the Slate-size model would use another model). Fitted to 20 Oct-10 Nov's 2-3 game $15 contests; on the 2-game slates after it was fitted it was clearly behind Half props, blowouts down. Not a primary: your call on the night." },
   stud: { name: "Stud method", multi: 1, line: "" },
   halfbl: { name: "Half props, blowouts down", multi: 1, line: "Half the bookmaker number, half the three sources scaled to it; players in a game with a spread of 10+ marked down 5%; ten plain teams differing by 3. The best build from 1 November that wasn't fitted to the season (+67% on the $15 contests on paper, 20 Oct-21 Nov, paid as the full field pays); in Measurement as halfbl (its test is the nights from 22 Nov)." },
   raw8: { name: "Raw props, max 8 of 10 teams a player", multi: 1, line: "Bookmaker props where priced, the even split of the three sources for the rest; no player in more than 8 teams." },
@@ -1176,8 +1181,9 @@ function applyMethod(m) {
     $("propsmode").value = m === "raw8" ? "raw" : m === "sghalf" ? "half" : m === "halfbl" || m === "midtier" ? "halfbl" : "cal";
     if (m === "raw8") $("maxexp").value = 8;
     if (m === "stud") $("studmode").checked = true;
-    if (m === "fit") {
+    if (m === "fit" || m === "fit23") {
       $("fitmode").checked = true;
+      if (m === "fit23") $("fitpick").value = "fit23";
       const c = FIT[fitChoice()];
       $("mindiff").value = c.d; $("maxteam").value = c.mpt || $("maxteam").value; $("maxexp").value = c.cap || "";
     }
@@ -1215,6 +1221,8 @@ for (const id of ["mindiff", "maxteam", "maxexp", "usestacks", "studmode", "star
 for (const id of ["even", "dconly", "propscal"]) $(id).addEventListener("click", toCustom);
 // another size's model is still the slate-size method
 $("fitpick").addEventListener("change", () => {
+  // the fit23 method with another model picked is the slate-size method again
+  if ($("method").value === "fit23" && $("fitpick").value !== "fit23") { $("method").value = "fit"; store.set("method_" + bracketKey(), "fit"); renderMethodLine(); }
   if ($("fitmode").checked && $("method").value === "fit") { const c = FIT[fitChoice()]; $("mindiff").value = c.d; $("maxteam").value = c.mpt || $("maxteam").value; $("maxexp").value = c.cap || ""; }
   renderPrimaryLine();
 });
