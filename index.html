@@ -535,6 +535,8 @@ async function loadSlate(quiet, stay) {
       // remembered the old method starts once on the new primary
       if (br === "multi9" && !store.get("multi9_primary_v2")) { store.set("multi9_primary_v2", "1"); saved = null; }
       if ((br === "multi2f" || br === "multi34s") && !store.get(br + "_primary_v2")) { store.set(br + "_primary_v2", "1"); saved = null; }
+      // 3-4 games moved to the one method on 7 Dec 2026: once more for a phone that remembered Props calibrated there
+      if (br === "multi34s" && !store.get("multi34s_primary_v3")) { store.set("multi34s_primary_v3", "1"); saved = null; }
       applyMethod([...$("method").options].some((o) => o.value === saved && !o.disabled) ? saved : primaryMethod());
     } else { renderPlayers(); renderMethodLine(); }
     fillBuildPick(s.builds);
@@ -1048,7 +1050,7 @@ function renderSgLine() {
 // dropdowns and confusion?"): a method sets everything under Settings and the projection
 // numbers; the old setup buttons are its entries. A setting changed by hand makes it Custom. ──
 const METHODS = {
-  propscal: { name: "Props calibrated", multi: 1, single: 1, line: "Bookmaker props where the books price a player; the three sources, scaled to the props, for the rest. The plainest build, with the longest record. The primary for 3-4 game slates from 5 Dec 2026 (owner): set on 24 Oct, before nearly all of this season's results; level with star cover on the season and ahead of it on the 3-4 game slates since star cover was chosen." },
+  propscal: { name: "Props calibrated", multi: 1, single: 1, line: "Bookmaker props where the books price a player; the three sources, scaled to the props, for the rest. The plainest build, with the longest record. The 3-4 game primary on 5-6 Dec 2026; from 7 Dec every multi-game slate size is on Half props, blowouts down (one method: picking by slate size did no better)." },
   propsstar: { name: "Props calibrated + star cover", multi: 1, line: "Props calibrated, and each position's two best players (ten stars) in at least two of the ten teams. The 3-4 game primary from 27 Nov to 4 Dec 2026; chosen on this season's nine 3-4 game $15 contests (+59% against Props calibrated's +29%), the same nights it was judged on, so its lead was in-sample. Props calibrated is the primary there from 5 Dec." },
   fit: { name: "Slate-size model", multi: 1, line: "" },
   stud: { name: "Stud method", multi: 1, line: "" },
@@ -1078,7 +1080,9 @@ function bracketKey() {
 // 2 games: Half props, blowouts down from 5 Dec 2026 (owner: fit23 clearly behind on the slates after it was fitted, F130);
 // 3-4 games: Props calibrated from 5 Dec 2026 (owner: star cover was chosen on the nights it is judged on; Props
 // calibrated, set 24 Oct, level with it and ahead on the slates since, F130)
-const PRIMARY = { single: "sghalf", multi2f: "halfbl", multi34s: "propscal", multi: "halfbl", multi9: "halfbl" };
+// one method for every multi-game slate size from 7 Dec 2026 (owner: "Ok", on F136: picking a method by slate size did
+// no better than one method for all): 3-4 games back to Half props, blowouts down
+const PRIMARY = { single: "sghalf", multi2f: "halfbl", multi34s: "halfbl", multi: "halfbl", multi9: "halfbl" };
 const BRACKET_WORDS = { single: "single-game slates", multi2f: "2-game slates", multi34s: "3-4 game slates", multi: "5-8 game slates", multi9: "9+ game slates" };
 function primaryMethod() { return PRIMARY[bracketKey()]; }
 function methodName(k) { return k === "fit" ? FIT_NAME[{ multi2f: "fit23", multi9: "fit7b" }[bracketKey()] || fitChoice()] : METHODS[k].name; }
@@ -1408,11 +1412,17 @@ const SPREAD_TAGS = { high3: "highest of the three", upside3: "even split + half
   // amendment 34 (11 Nov 2026): single game, half props
   // amendment 60 (23 Nov 2026): half props with blowout games down, graded from 22 Nov
   halfbl: "half props, players in a 10+ spread game down 5% (the blowout rule was chosen on 1-21 Nov, so those nights are hindsight; its test is from 22 Nov)",
+  // the live method's challengers, each one change to it (amendments 71, 82 and 125)
+  half4: "challenger: Half props, blowouts down with teams differing by 4 (graded from 24 Nov)",
+  halfnb: "challenger: Half props, blowouts down without the blowout cut (graded from 24 Nov)",
+  halfstar6: "challenger: Half props, blowouts down with no $13k+ player in more than 6 of the ten (graded from 7 Dec; read on top finishes and dead nights)",
+  half5: "challenger: Half props, blowouts down with teams differing by 5 (graded from 7 Dec; read on top finishes)",
+  halfvcap: "challenger: Half props, blowouts down with low-value players capped: under 80% value in at most 5 of the ten, 80-90% in at most 7 (graded from 7 Dec)",
   // amendment 106 (27 Nov 2026): the 3-4 game method, the season backfilled
   // amendment 109 (29 Nov 2026): the research build, a challenger
   paper1: "research build: props calibrated; 4+ from one NBA team on 4-6 game slates, 5+ from one game on 7+ (from the papers and three seasons of the field; no setting from this season's results; a challenger, read on the scoreboard)",
-  studsduds: "Studs and Duds: every player $15k+ or $8k and under (on the plain build's number, half props with blowouts down; a team the rule cannot hold is not built; the owner chose the $15k line on 2 Dec after the $15k, $16k and $17k lines were graded (the other two are off the board), so its season to 30 Nov is hindsight for the line and its test is from 1 Dec; behind the plain build on the season: F121)",
-  midtier: "Midtier madness: one player under $8k, eight $8k-$14k (on the plain build's number; owner's build, 1 Dec; the season backfilled; behind the plain build on the season: F121)",
+  studsduds: "Studs and Duds: every player $15k+ or $8k and under (on Half props, blowouts down's number; a team the rule cannot hold is not built; the owner chose the $15k line on 2 Dec after the $15k, $16k and $17k lines were graded (the other two are off the board), so its season to 30 Nov is hindsight for the line and its test is from 1 Dec; behind the plain build on the season: F121)",
+  midtier: "Midtier madness: one player under $8k, eight $8k-$14k (on Half props, blowouts down's number; owner's build, 1 Dec; the season backfilled; behind Half props, blowouts down on the season: F121)",
   propsstar: "props calibrated + star cover: each position's two best in 2+ of the ten teams (the 3-4 game primary 27 Nov-4 Dec; chosen on this season's 3-4 game slates to 25 Nov, so those are hindsight; its test is from 26 Nov)",
   sghalf: "single game: half props, half the calibrated sources (fitted to 20 Oct-10 Nov)",
   sgclose: "single game: half props, close games only (spread under 4.5; fitted to 20 Oct-10 Nov)" };
@@ -1728,7 +1738,7 @@ function trending(r7, x, size, single, span, games, fee) {
   const buckets = single ? ["single"] : ["2", "3-4", "5-8", "9+"].filter((b) => size === "all" || b === size);
   const isMix = (m) => /^\d+\/\d+\/\d+$/.test(m) && m !== "33/33/33";
   const what = single ? "Single game" : games ? `${games}-game slates` : size === "all" ? "Multi-game, every size" : { "2": "2-game slates", "3-4": "3–4 game slates", "5-8": "5–8 game slates", "9+": "9+ game slates" }[size];
-  const prim = buckets.length === 1 ? { single: "sghalf", "2": "halfbl", "3-4": "propscal", "5-8": "halfbl", "9+": "halfbl" }[buckets[0]] : null;
+  const prim = buckets.length === 1 ? { single: "sghalf", "2": "halfbl", "3-4": "halfbl", "5-8": "halfbl", "9+": "halfbl" }[buckets[0]] : null;
   const name = (z) => (z.mix === prim ? "★ " : "") + boardName(z.mix);
   // the board's own columns and formats: profit, ROI, profitable (owner, 30 Nov 2026: "also show profit figure")
   const usd = (v) => (v < 0 ? "−" : "") + "$" + Math.abs(v).toFixed(0);
@@ -1877,7 +1887,7 @@ function insights(r, x, size, single) {
   const sure = slates >= 40 ? "Enough slates to act on (40+)." : `${slates} of 40 slates graded: a lean, not proof yet.`;
   // the summary (owner, 30 Nov 2026: "A lot of text at the top ... A summary is fine"): each slate size's primary
   // method at each fee; the longer read (going well, not going well, the sources alone, blends) folds away under it
-  const PRIM = { single: "sghalf", "2": "halfbl", "3-4": "propscal", "5-8": "halfbl", "9+": "halfbl" };
+  const PRIM = { single: "sghalf", "2": "halfbl", "3-4": "halfbl", "5-8": "halfbl", "9+": "halfbl" };
   const BN = { single: "Single game", "2": "2 games", "3-4": "3–4 games", "5-8": "5–8 games", "9+": "9+ games" };
   const feeCell = (b, fee) => {
     const z = (r.mixes || []).filter((m) => +m.k === x && m.mix === PRIM[b] && m.bucket === b && +m.fee === fee).reduce((t, m) => ({ cost: t.cost + m.cost, won: t.won + m.won, contests: t.contests + m.contests }), { cost: 0, won: 0, contests: 0 });
