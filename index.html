@@ -184,7 +184,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
           <label class="chk" title="On a stud night: every team holds 2+ of the 4 studs and 3+ of the 5 best values (FINDINGS F43, F46). Other nights: the normal build."><input id="studmode" type="checkbox"> Stud method</label>
           <label class="chk" title="Each position's two best players by the build's number (ten stars) are each put in at least two of the teams (one if fewer than eight teams); the first team is the plain best (amendment 102, F115)."><input id="starcover" type="checkbox"> Star cover</label>
           <label class="chk" title="The clean-sheet models fitted to this season's $15 multi-game contests, one per slate size (FINDINGS F74-F80). Its own numbers and team rules replace the sliders, differ by, max per team and max teams per player while it is ticked."><input id="fitmode" type="checkbox"> Slate-size model</label>
-          <select id="fitpick" style="width:auto;max-width:100%" title="Which model: the one for the slate's size, or a size of your choosing"><option value="auto">for this slate's size</option><option value="fit7b">7+ games model</option><option value="fit7">7+ games model, first version</option><option value="fit46b">4-6 games model</option><option value="fit23">2-3 games model</option></select>
+          <select id="fitpick" style="width:auto;max-width:100%" title="Which model: the one for the slate's size, or a size of your choosing"><option value="auto">for this slate's size</option><option value="fit7b">7+ games model</option><option value="fit7">7+ games model, first version</option><option value="fit46b">4-6 games model</option><option value="fit23">2-3 games model</option><option value="propsval5">Grid recipe</option></select>
           <label class="chk"><input id="usestacks" type="checkbox"> Game stacks</label>
         </div>
         <div id="stacks" class="hide small">
@@ -958,9 +958,14 @@ const FIT = {
   // 35-36): the first (fit46) came last of the builds on its first night and is retired
   fit46b: { ...FIT_BASE, a: 0.5, pos: 1, cap: 8, m: 1, g: 4 },
   fit23: { ...FIT_BASE, a: 0.5, s: 0.08, cap: 6, m: 3, close: 0, c: 3, noC: 1, paySF: 1, mpt: 3, g: 5 },
+  // the grid recipe (owner, 8 Dec 2026: "Yep backfill it and build option"; mixgrade propsval5, amendment 129): the books in
+  // full, 10+ spread games down 5% (bl), 3 of the five best values in every team, teams differing by 5; every slate size
+  propsval5: { ...FIT_BASE, a: 1, bl: 1, c: 3, d: 5 },
 };
-const FIT_NAME = { fit7b: "7+ games model", fit7: "7+ games model, first version", fit46b: "4-6 games model", fit23: "2-3 games model" };
-const FIT_SIZE = { fit7b: "7+ games", fit7: "7+ games", fit46b: "4-6 games", fit23: "2-3 games" };
+const FIT_NAME = { fit7b: "7+ games model", fit7: "7+ games model, first version", fit46b: "4-6 games model", fit23: "2-3 games model", propsval5: "Grid recipe" };
+const FIT_SIZE = { fit7b: "7+ games", fit7: "7+ games", fit46b: "4-6 games", fit23: "2-3 games", propsval5: "every size" };
+// methods that are one model whatever the slate's size: the Method value -> the model
+const FIT_METHOD = { fit23: "fit23", propsval5: "propsval5" };
 function fitChoice() {
   const pick = $("fitpick") ? $("fitpick").value : "auto";
   if (pick !== "auto") return pick;
@@ -979,6 +984,7 @@ function fitNum(p, c) {                      // the model's number (mixgrade.fit
   if (n >= 15 && n / (p.salary / 1000) / 3 >= 1) n *= 1 + c.L;
   if (c.pos && p.salary < 8000) n *= pos === "C" ? 1.08 : pos === "PF" ? 0.93 : 1;
   if (p.salary >= 15000) n *= 1 + c.s;
+  if (c.bl && blowout(p)) n *= 0.95;         // players in a 10+ spread game down 5% (mixgrade bl)
   return n;
 }
 function fitPlan() {
@@ -1012,7 +1018,8 @@ function fitPlan() {
   if (c.g) notes.push(`${c.g} players from one game`);
   const numbers = [c.a > 1 ? `bookmaker props pushed half as far again past the three sources` : c.a < 1 ? `half bookmaker props, half the three sources` : `bookmaker props`,
     c.u ? `plus half the gap between the highest and lowest source` : null, c.L ? `players at 100%+ value up ${Math.round(100 * c.L)}%` : null,
-    c.pos ? "centres under $8k up 8%, power forwards under $8k down 7%" : null, c.s ? `players $15k+ ${c.s > 0 ? "up" : "down"} ${Math.abs(Math.round(100 * c.s))}%` : null].filter(Boolean);
+    c.pos ? "centres under $8k up 8%, power forwards under $8k down 7%" : null, c.s ? `players $15k+ ${c.s > 0 ? "up" : "down"} ${Math.abs(Math.round(100 * c.s))}%` : null,
+    c.bl ? "players in a game with a spread of 10+ down 5%" : null].filter(Boolean);
   const teams = [`differ by ${c.d}`, c.mpt ? `at most ${c.mpt} from one NBA team` : null, c.cap ? `no player in more than ${c.cap} teams` : null].filter(Boolean);
   return { model, c, num, ban, require, notes, numbers, teams };
 }
@@ -1021,9 +1028,11 @@ function renderFitLine() {
   if (!$("fitmode").checked) { el.innerHTML = ""; return; }
   const f = fitPlan();
   if (!f) { el.innerHTML = `<span class="warn">The slate-size models are for multi-game contests.</span>`; return; }
-  const g = (S.slate.games || []).length, own = FIT_SIZE[f.model] === (g <= 3 ? "2-3 games" : g <= 6 ? "4-6 games" : "7+ games");
+  const g = (S.slate.games || []).length, own = f.model === "propsval5" || FIT_SIZE[f.model] === (g <= 3 ? "2-3 games" : g <= 6 ? "4-6 games" : "7+ games");
   el.innerHTML = `<b>${FIT_NAME[f.model]}</b> (${g}-game slate${own ? "" : `; <span class="warn">this model was fitted on ${FIT_SIZE[f.model]} slates</span>`}). Numbers: ${f.numbers.join("; ")}. Teams: ${f.teams.join("; ")}${f.notes.length ? "; " + f.notes.join("; ") : ""}.`
-    + `<br><span class="mute">${f.model === "fit46b"
+    + `<br><span class="mute">${f.model === "propsval5"
+      ? "Found by the grid of 288 recipes (8 Dec) on the slates to 20 Nov, where it led the 9+ game slates; it led them again on the three 9+ game test slates, most of the money from one contest. Its Measurement row to 7 Dec is hindsight; its test is from 8 Dec. A lead, not a proven method."
+      : f.model === "fit46b"
       ? "Second version (14 Nov): the first came last on its first night and is retired. Fitted to 25 Oct-12 Nov's seven $15 contests at 10 teams, so its record there is hindsight; Measurement grades it from 13 Nov (fit46b). Most of its fitted profit is one night (12 Nov); expect a little better than props calibrated, not more."
       : f.model === "fit7b"
         ? "Second version (14 Nov): fitted to 21 Oct-11 Nov's eleven $15 contests at 10 teams, so its record there is hindsight (those nights are in its Measurement row; its test is from 13 Nov). Most of its fitted profit is two October nights; the first version is still measured beside it."
@@ -1057,6 +1066,7 @@ const METHODS = {
   // today. Can you add it as a dropdown item?", a 4-game slate, where the slate-size model would build fit46b). The same
   // as Slate-size model with "2-3 games model" picked under Settings; saved builds record fit23, so the swap alerts and
   // the post-slate report price them on fit23's number. Not a primary.
+  propsval5: { name: "Grid recipe: books, best values, differ by 5 (propsval5)", multi: 1, line: "The recipe the 8 Dec grid found: bookmaker props in full (the three sources scaled to them for players the books do not price), players in a 10+ spread game down 5%, 3 of the five best values in every team, ten teams differing by 5. It led the 9+ game slates on the scorecard; on smaller slates it did nothing special. In Measurement as propsval5. Not a primary: your call on the night." },
   fit23: { name: "2-3 games model (fit23), any slate size", multi: 1, line: "The 2-3 games model whatever the size of the slate (on a 4+ game slate the Slate-size model would use another model). Fitted to 20 Oct-10 Nov's 2-3 game $15 contests; on the 2-game slates after it was fitted it was clearly behind Half props, blowouts down. Not a primary: your call on the night." },
   stud: { name: "Stud method", multi: 1, line: "" },
   halfbl: { name: "Half props, blowouts down", multi: 1, line: "Half the bookmaker number, half the three sources scaled to it; players in a game with a spread of 10+ marked down 5%; ten plain teams differing by 3. The best build from 1 November that wasn't fitted to the season (+67% on the $15 contests on paper, 20 Oct-21 Nov, paid as the full field pays); in Measurement as halfbl (its test is the nights from 22 Nov)." },
@@ -1181,9 +1191,9 @@ function applyMethod(m) {
     $("propsmode").value = m === "raw8" ? "raw" : m === "sghalf" ? "half" : m === "halfbl" || m === "midtier" ? "halfbl" : "cal";
     if (m === "raw8") $("maxexp").value = 8;
     if (m === "stud") $("studmode").checked = true;
-    if (m === "fit" || m === "fit23") {
+    if (m === "fit" || FIT_METHOD[m]) {
       $("fitmode").checked = true;
-      if (m === "fit23") $("fitpick").value = "fit23";
+      if (FIT_METHOD[m]) $("fitpick").value = FIT_METHOD[m];
       const c = FIT[fitChoice()];
       $("mindiff").value = c.d; $("maxteam").value = c.mpt || $("maxteam").value; $("maxexp").value = c.cap || "";
     }
@@ -1222,7 +1232,7 @@ for (const id of ["even", "dconly", "propscal"]) $(id).addEventListener("click",
 // another size's model is still the slate-size method
 $("fitpick").addEventListener("change", () => {
   // the fit23 method with another model picked is the slate-size method again
-  if ($("method").value === "fit23" && $("fitpick").value !== "fit23") { $("method").value = "fit"; store.set("method_" + bracketKey(), "fit"); renderMethodLine(); }
+  if (FIT_METHOD[$("method").value] && $("fitpick").value !== FIT_METHOD[$("method").value]) { $("method").value = "fit"; store.set("method_" + bracketKey(), "fit"); renderMethodLine(); }
   if ($("fitmode").checked && $("method").value === "fit") { const c = FIT[fitChoice()]; $("mindiff").value = c.d; $("maxteam").value = c.mpt || $("maxteam").value; $("maxexp").value = c.cap || ""; }
   renderPrimaryLine();
 });
@@ -1424,7 +1434,7 @@ const SPREAD_TAGS = { high3: "highest of the three", upside3: "even split + half
   half4: "challenger: Half props, blowouts down with teams differing by 4 (graded from 24 Nov)",
   halfnb: "challenger: Half props, blowouts down without the blowout cut (graded from 24 Nov)",
   halfstar6: "challenger: Half props, blowouts down with no $13k+ player in more than 6 of the ten (graded from 7 Dec; read on top finishes and dead nights)",
-  propsval5: "the grid recipe: the books in full, 10+ spread games down 5%, 3 of the five best values in every team, teams differing by 5 (found by the 8 Dec grid of 288 recipes, where it led the 9+ game slates; graded from 8 Dec)",
+  propsval5: "the grid recipe: the books in full, 10+ spread games down 5%, 3 of the five best values in every team, teams differing by 5 (found by the 8 Dec grid of 288 recipes on the slates to 20 Nov and read on those to 7 Dec, so its row to 7 Dec is hindsight; its test is from 8 Dec)",
   half5: "challenger: Half props, blowouts down with teams differing by 5 (graded from 7 Dec; read on top finishes)",
   halfvcap: "challenger: Half props, blowouts down with low-value players capped: under 80% value in at most 5 of the ten, 80-90% in at most 7 (graded from 7 Dec)",
   // amendment 106 (27 Nov 2026): the 3-4 game method, the season backfilled
