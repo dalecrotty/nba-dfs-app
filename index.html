@@ -1076,6 +1076,10 @@ const METHODS = {
   midtier: { name: "Midtier madness", multi: 1, line: "Half props, blowouts down's number and teams, with one rule on prices: exactly one player under $8k, the other eight $8k to $14k (nobody dearer). Measurement's midtier: on the season's 49 slates clearly behind Half props, blowouts down on every measure at both fees (field beaten at $15 45% against 63%, teams cashing 2.3 against 4.2), most on 2-game slates, where the rule costs the most projected points (F121). Added as a choice on the owner's word, 6 Dec 2026; not a primary." },
   sgc6: { name: "Single game: captain from the top 6", single: 1, line: "Props calibrated; the captain must be one of the six highest projected (no bench captain). Measurement's propscal_c6: 27 single-game contests to 3 Dec at 5 teams, $15 −18%, $2 +7%." },
   sgfav: { name: "Single game: favourite's star captain", single: 1, line: "Props calibrated; the captain is the highest-projected player on the bookies' favourite (no build on a pick'em or before the line is posted). Measurement's propscal_fav: 27 single-game contests to 3 Dec at 5 teams, $15 +25%, $2 +57%." },
+  // the favourite's star with the other five spots tighter (owner, 11 Dec 2026, on F164: "That is something to act on. It's a
+  // significant gap"): the same captain rule, teams differing by 2, ten teams where the contest takes ten. Measurement's
+  // propscal_fav2, graded from the 9 Dec slate. Not a primary.
+  sgfav2: { name: "Single game: favourite's star captain, differ by 2 (ten teams)", single: 1, line: "The favourite's star as captain in every team, with the other five spots tighter: teams differ by 2 players, not 3, and it builds ten teams where the contest takes ten (the single-game $15 pays ten-team sets; smaller sets lose). On this season's $15 single-game contests to 8 Dec, on paper at ten teams: $1.26 back a dollar against $0.96 at differ by 3, ahead in both parts of the season; at five teams no better. Those are the nights it was found on, so its test is from 9 Dec (Measurement's propscal_fav2). No build on a pick'em or before the line is posted. Not a primary." },
   custom: { name: "Custom", multi: 1, single: 1, line: "Your own numbers and settings (open Projection numbers and Settings)." },
 };
 function methodKind() { return S.slate && S.slate.rules.captain ? "single" : "multi"; }
@@ -1139,7 +1143,7 @@ function renderSpec() {
     if (cap) teams.push("One captain a team: 1.5 times the points and the price");
     if (!cap && $("method").value === "midtier") teams.push(`Exactly one player under $${MID_DUD / 1000}k, the other eight $${MID_DUD / 1000}k to $${MID_TOP / 1000}k: nobody dearer`);
     if (cap && $("method").value === "sgc6") teams.push("The captain is one of the six highest projected (no bench captain)");
-    if (cap && $("method").value === "sgfav") { const g = (S.slate.games || [])[0]; teams.push(g && g.spread != null && +g.spread !== 0 ? `The captain is the favourite's (${code(g.spread < 0 ? g.home : g.away)}) highest-projected player` : "The captain is the favourite's highest-projected player (no line yet, or a pick'em: it won't build)"); }
+    if (cap && ($("method").value === "sgfav" || $("method").value === "sgfav2")) { const g = (S.slate.games || [])[0]; teams.push(g && g.spread != null && +g.spread !== 0 ? `The captain is the favourite's (${code(g.spread < 0 ? g.home : g.away)}) highest-projected player` : "The captain is the favourite's highest-projected player (no line yet, or a pick'em: it won't build)"); }
     const mt = +$("maxteam").value, dflt = (S.slate.rules.maxPerTeam) || 5;
     if (mt && mt !== dflt) teams.push(`At most ${mt} players from one NBA team`);
     if (+$("maxexp").value) teams.push(`No player in more than ${+$("maxexp").value} of the teams`);
@@ -1167,7 +1171,7 @@ function renderEnterLine() {
   const el = $("enterline"); if (!el || !S.slate) return;
   const g = (S.slate.games || []).length;
   el.innerHTML = `Tap <b>Save to My Teams</b>, then enter them in the DraftStars app. `
-    + (S.slate.rules.captain ? "Single game: five in the $15 and five in the $2." : g <= 2 ? `<span class="warn"><b>2-game slate: the $2 Mini only.</b></span> No $15.` : "All of them in the $2 Mini; the first 10 in the $15.");
+    + (S.slate.rules.captain ? ((+$("nlu").value || 5) > 5 ? `Single game: all ${+$("nlu").value} in the $15 and in the $2, where the contest takes that many.` : "Single game: five in the $15 and five in the $2.") : g <= 2 ? `<span class="warn"><b>2-game slate: the $2 Mini only.</b></span> No $15.` : "All of them in the $2 Mini; the first 10 in the $15.");
 }
 new MutationObserver(() => { renderFresh(); renderEnterLine(); }).observe($("ages"), { childList: true, subtree: true, characterData: true });
 $("tovalue").onclick = () => { showTab("value"); $("mixcard").open = true; };
@@ -1190,6 +1194,7 @@ function applyMethod(m) {
     setMix(33, 33, 33); $("nlu").value = Math.min(cap ? 5 : 10, S.maxN || 15);
     $("propsmode").value = m === "raw8" ? "raw" : m === "sghalf" ? "half" : m === "halfbl" || m === "midtier" ? "halfbl" : "cal";
     if (m === "raw8") $("maxexp").value = 8;
+    if (m === "sgfav2") { $("mindiff").value = 2; $("nlu").value = Math.min(10, S.maxN || 15); }
     if (m === "stud") $("studmode").checked = true;
     if (m === "fit" || FIT_METHOD[m]) {
       $("fitmode").checked = true;
@@ -1198,7 +1203,7 @@ function applyMethod(m) {
       $("mindiff").value = c.d; $("maxteam").value = c.mpt || $("maxteam").value; $("maxexp").value = c.cap || "";
     }
   } else { $("adv").open = true; }
-  remix(); renderMarks(); renderStudLine(); renderFitLine(); renderSgLine(); renderMethodLine();
+  remix(); renderMarks(); renderStudLine(); renderFitLine(); renderSgLine(); renderMethodLine(); renderEnterLine();
 }
 // the single-game captain rules (mixgrade amendments 9 and 10): who may not captain. sgc6: anyone outside the six highest
 // projected on the build's own numbers; sgfav: anyone but the highest projected on the favourite (home when the home spread
@@ -1209,7 +1214,7 @@ function captainRule(m, pool) {
     const top = new Set([...pool].filter((p) => p.mean > 0).sort((a, b) => b.mean - a.mean).slice(0, 6).map((p) => p.i));
     return { banned: new Set(pool.filter((p) => !top.has(p.i)).map((p) => p.i)), note: "captain from the six highest projected" };
   }
-  if (m === "sgfav") {
+  if (m === "sgfav" || m === "sgfav2") {
     const g = (S.slate.games || [])[0];
     if (!g || g.spread == null) throw new Error("no bookmaker spread for this game yet, so there's no favourite: try again once the line is posted");
     if (+g.spread === 0) throw new Error("the game is a pick'em (no favourite): this method doesn't build it");
@@ -1415,7 +1420,7 @@ const SPREAD_TAGS = { high3: "highest of the three", upside3: "even split + half
   // amendment 9: single game, the captain from the 6 highest projected
   propscal_c6: "props, calibrated; captain from the top 6", even_c6: "even split; captain from the top 6",
   // amendment 10: single game, the captain is the favourite's best player
-  propscal_fav: "props, calibrated; captain = the favourite's star", even_fav: "even split; captain = the favourite's star",
+  propscal_fav: "props, calibrated; captain = the favourite's star", propscal_fav2: "props, calibrated; captain = the favourite's star; teams differ by 2 (found on the nights to 8 Dec; graded from 9 Dec)", even_fav: "even split; captain = the favourite's star",
   // amendment 16 (4 Nov 2026): the stud stack
   studs: "stud stack: 2 of the 4 dearest from the top-total game when it's close (spread under 5.5 since 3 Dec 2026; 4.5 before); props, calibrated otherwise",
   studcore: "stud method: the stud stack + 3 of the slate's 5 best values in every team on stud nights (top-total game's spread under 5.5 since 3 Dec 2026; 4.5 before); props, calibrated otherwise",
