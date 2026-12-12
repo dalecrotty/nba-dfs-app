@@ -65,6 +65,20 @@ tr.lock td{background:var(--lock)!important;color:var(--ink)}tr.lock td.l b{colo
 .spec{margin:8px 0 0}.spec h4{margin:8px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}.spec ul{margin:0;padding-left:18px}.spec li{margin:1px 0}
 .linkbtn{border:0;background:none;padding:0;color:var(--acc);font-weight:600;font-size:inherit}
 .hint{display:block;color:var(--mute);font-size:12.5px;font-weight:400;margin:2px 0 8px}
+/* the Build tab's recipe and Adjust rows, and the Methods tab (owner, 12 Dec 2026) */
+.recipe{margin:8px 0 0;display:grid;grid-template-columns:88px 1fr;gap:5px 10px;background:var(--zebra);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.recipe dt{color:var(--mute);font-size:12.5px;padding-top:1px}.recipe dd{margin:0;min-width:0}.recipe dd div{margin:1px 0}
+.adj{border:1px solid var(--line);border-radius:9px;margin-top:6px}
+.adjrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}.adjrow:last-child{border-bottom:0}
+.adjrow .lab{min-width:0}.adjrow .lab b{display:block;font-weight:600}.adjrow .lab span{display:block;color:var(--mute);font-size:12.5px}
+.stp{display:flex;align-items:center;flex:0 0 auto}.stp button{padding:0;width:36px;height:36px;font-size:18px;line-height:1}
+.stp .val{min-width:52px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.stp .val.chg{color:var(--warn)}.stp .val small{display:block;font-size:10.5px;font-weight:600;color:var(--mute);line-height:1.1}
+.edpill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--warn);color:var(--warn)}
+.pripill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--ok);color:var(--ok);white-space:nowrap}
+.bsl{display:grid;grid-template-columns:1fr 48px;gap:2px 10px;align-items:center;margin:8px 0 0}.bsl label{grid-column:1/-1;font-weight:600;font-size:13.5px}.bsl output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+#methodsbody .card h3{margin:0;font-size:15px}#methodsbody .mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#methodsbody .grp{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:6px 0 8px}
+#methodsbody table{margin-top:10px}#methodsbody th{position:static;cursor:default}#methodsbody tbody tr{cursor:default}#methodsbody td.few{color:var(--mute)}
 .pill{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid var(--line);font-size:12px;margin-right:4px}
 .lu{border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;font-size:13px}.lu b{font-size:13px}.lu.off{opacity:.45}
 .lobbyrow:active{background:var(--zebra)}
@@ -88,6 +102,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
     <button class="tab on" data-t="contests">Contests</button>
     <button class="tab" data-t="value" disabled>Value</button>
     <button class="tab" data-t="build" disabled>Build</button>
+    <button class="tab" data-t="methods">Methods</button>
     <button class="tab" data-t="swaps">Swaps</button>
     <button class="tab" data-t="rapid">Rapid Fire</button>
     <button class="tab" data-t="results">Results</button>
@@ -115,7 +130,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
     <div class="slider"><span>RW</span><input type="range" id="w_rw" min="0" max="100" step="1" value="0"><span><input type="number" id="n_rw" class="pct" min="0" max="100" inputmode="numeric" value="0">%</span></div>
     <div id="mixline" class="small mute"></div>
     <div class="row"><button id="even">Even thirds</button><button id="dconly">Drop Coverage only</button><button id="propscal">Props, calibrated</button></div>
-    <div class="row small"><span>Bookmaker props:</span><select id="propsmode"><option value="off">off (sliders only)</option><option value="cal">calibrated: props where priced, the rest scaled to them</option><option value="raw">props where priced, the rest as the sliders</option><option value="half">half: half props, half the sliders' mix (calibrated)</option><option value="halfbl">half, blowouts down: half props, players in a 10+ spread game down 5%</option></select></div>
+    <div class="row small"><span>Bookmaker props:</span><select id="propsmode"><option value="off">off (sliders only)</option><option value="cal">calibrated: props where priced, the rest scaled to them</option><option value="raw">props where priced, the rest as the sliders</option><option value="half">half: half props, half the sliders' mix (calibrated)</option><option value="halfbl">half, blowouts down: half props, players in a 10+ spread game down 5%</option><option value="share">a share of props (set with Build's Custom sliders)</option></select></div>
     <p class="small mute">Props = the bookmakers' lines for points, rebounds, assists and threes (median across books) in DraftStars points, with Drop Coverage's steals, blocks and turnovers. The books price the regulars, not most bench players; for those the sliders' mix is used, and "calibrated" scales it to the props (our sources ran about 2 points high on opening week). "Props, calibrated" = calibrated with even thirds, the way Measurement grades it.</p>
     <p class="small mute">Type the % for each source or drag the sliders (30 / 10 / 60 = 30% DC, 10% BM, 60% RW). If they don't add to 100, each is scaled by the total. The tested default is 100% Drop Coverage; the Monday report (research/results/sources) says whether a mix has earned a change. A player a source doesn't project gets the others' share.</p>
   </details>
@@ -147,11 +162,20 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
       <p class="small mute" style="margin:0 0 4px">New here? Leave the method as it is, wait for the last 15 minutes before the first tip, tap Refresh, then Build.</p>
       <div class="step"><span class="stepn">1</span><div class="stepb">
         <b class="t">Method</b>
-        <select id="method" title="How the teams are built. Pick one; everything under Settings is set for you."></select>
+        <select id="method" title="How the teams are built. The Methods tab explains each one."></select>
+        <div class="row small" style="justify-content:space-between;margin-top:6px"><span id="editpill"></span><button id="tomethods" class="linkbtn">What is this method?</button></div>
         <p id="primaryline" class="small" style="margin:6px 0 0"></p>
-        <div id="spec" class="spec small"></div>
+        <div id="customnums" class="hide">
+          <div class="bsl"><label for="b_pr">Bookmaker props</label><input type="range" id="b_pr" min="0" max="100" step="5" value="50"><output id="bo_pr"></output></div>
+          <p id="b_rest" class="small mute" style="margin:6px 0 0"></p>
+          <div class="bsl"><label for="b_dc">Drop Coverage</label><input type="range" id="b_dc" min="0" max="100" step="1" value="34"><output id="bo_dc"></output></div>
+          <div class="bsl"><label for="b_bm">Basketball Monster</label><input type="range" id="b_bm" min="0" max="100" step="1" value="33"><output id="bo_bm"></output></div>
+          <div class="bsl"><label for="b_rw">RotoWire</label><input type="range" id="b_rw" min="0" max="100" step="1" value="33"><output id="bo_rw"></output></div>
+          <label class="chk small" id="b_blrow" style="margin-top:8px"><input id="b_bl" type="checkbox"> Mark players in a 10+ spread game down 5%</label>
+        </div>
+        <div id="spec" class="small"></div>
         <p id="studline" class="small" style="margin:6px 0 0"></p>
-        <p class="small mute" style="margin:8px 0 0">Projection numbers: <span id="numline"></span>. <button id="tovalue" class="linkbtn">Change on Value</button></p>
+        <p class="small mute" style="margin:8px 0 0">Projection numbers: <span id="numline"></span>. <button id="tovalue" class="linkbtn">See them on Value</button></p>
         <details id="methodmore" style="margin-top:6px"><summary class="small mute">Background and record</summary>
           <p id="methodline" class="small" style="margin:6px 0 0"></p>
           <p id="sgline" class="small" style="margin:6px 0 0"></p>
@@ -159,43 +183,43 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
         </details>
       </div></div>
       <div class="step"><span class="stepn">2</span><div class="stepb">
+        <div class="row" style="justify-content:space-between;align-items:baseline"><b class="t" style="margin:0">Adjust</b><button id="resetadj" class="linkbtn small hide">Reset to standard</button></div>
+        <p class="small mute" style="margin:4px 0 0">Each method loads its own standard settings here. Change any of them and the method and its rules stay.</p>
+        <div class="adj" id="adj">
+          <div class="adjrow"><div class="lab"><b>Teams</b><span id="l_nlu">How many teams to build</span></div><div class="stp"><button type="button" data-a="nlu" data-s="-1" aria-label="fewer teams">−</button><span class="val" id="v_nlu"></span><button type="button" data-a="nlu" data-s="1" aria-label="more teams">+</button></div></div>
+          <div class="adjrow"><div class="lab"><b>Differ by</b><span>Players that must change between any two teams</span></div><div class="stp"><button type="button" data-a="mindiff" data-s="-1" aria-label="differ by fewer">−</button><span class="val" id="v_mindiff"></span><button type="button" data-a="mindiff" data-s="1" aria-label="differ by more">+</button></div></div>
+          <div class="adjrow"><div class="lab"><b>Max per team</b><span>Most players a lineup takes from one NBA team</span></div><div class="stp"><button type="button" data-a="maxteam" data-s="-1" aria-label="fewer from one NBA team">−</button><span class="val" id="v_maxteam"></span><button type="button" data-a="maxteam" data-s="1" aria-label="more from one NBA team">+</button></div></div>
+          <div class="adjrow"><div class="lab"><b>Max teams per player</b><span>No player in more than this many of your teams</span></div><div class="stp"><button type="button" data-a="maxexp" data-s="-1" aria-label="tighter player limit">−</button><span class="val" id="v_maxexp"></span><button type="button" data-a="maxexp" data-s="1" aria-label="looser player limit">+</button></div></div>
+          <div class="adjrow" id="stackrow"><div class="lab"><b>Game stacks</b><span>Each lineup drawn from at most this many games</span></div><div class="stp"><button type="button" data-a="stack" data-s="-1" aria-label="fewer games">−</button><span class="val" id="v_stack"></span><button type="button" data-a="stack" data-s="1" aria-label="more games">+</button></div></div>
+        </div>
+        <div id="stacks" class="hide small" style="margin-top:8px">
+          <p class="mute">A maximum: nobody is forced in from any game. Tick which games the lineups may use (the top games by bookmaker total plus key players out are ticked for you; a $9k+ player listed out counts 12 points of total); untick all to let the solver choose from every game. Tested 2024-26: stacks lost in both seasons (FINDINGS F21), so this is your call and off by default.</p>
+          <div id="stacklist"></div>
+        </div>
+        <!-- the values the Adjust rows hold, and the rules a method carries (set by the method, not by hand) -->
+        <div class="hide">
+          <input id="nlu" type="number" value="10"><input id="mindiff" type="number" value="3"><input id="maxteam" type="number" value="5"><input id="maxexp" type="number" value="">
+          <input id="usestacks" type="checkbox"><input id="nstack" type="number" value="2">
+          <input id="studmode" type="checkbox"><input id="starcover" type="checkbox"><input id="fitmode" type="checkbox">
+          <select id="fitpick" style="width:auto;max-width:100%" title="Which model: the one for the slate's size, or a size of your choosing"><option value="auto">for this slate's size</option><option value="fit7b">7+ games model</option><option value="fit7">7+ games model, first version</option><option value="fit46b">4-6 games model</option><option value="fit23">2-3 games model</option><option value="propsval5">Grid recipe</option></select>
+        </div>
+      </div></div>
+      <div class="step"><span class="stepn">3</span><div class="stepb">
         <b class="t">Check the numbers are fresh</b>
         <p id="buildtime" class="small" style="margin:0 0 6px"></p>
         <div id="fresh" class="small"></div>
         <div class="row" style="margin-top:8px"><button id="refresh3" title="Check all three sources now: fetch Basketball Monster and RotoWire, re-read Drop Coverage">Refresh projections</button></div>
       </div></div>
-      <div class="step"><span class="stepn">3</span><div class="stepb">
+      <div class="step"><span class="stepn">4</span><div class="stepb">
         <b class="t">Build the teams</b>
-        <label class="chk">Teams <input id="nlu" type="number" min="1" max="50" value="10" style="width:70px"></label>
-        <p id="markline" class="small mute" style="margin:6px 0 0"></p>
+        <p id="markline" class="small mute" style="margin:0"></p>
         <div class="row" style="margin-top:8px"><button id="build" class="p" style="flex:1 1 auto;padding:13px;font-size:16px">Build lineups</button></div>
         <p id="buildmsg" class="mute small" style="margin:6px 0 0"></p>
         <div class="row" style="margin-top:8px"><button id="projcsv" title="The projections this method would build on, in the 12-column file the Fantasy Insider Cruncher imports">Download projections (for the Fantasy Insider Cruncher)</button></div>
       </div></div>
-      <details id="adv" style="margin-top:10px">
-        <summary class="small"><b>Settings</b> <span class="mute">you don't need these: the method sets them. Change one and the method becomes Custom.</span></summary>
-        <div style="margin-top:8px">
-          <label class="chk">Differ by <input id="mindiff" type="number" min="1" max="8" value="3" style="width:60px"></label><span class="hint">How many players must change between any two of your teams.</span>
-          <label class="chk">Max per team <input id="maxteam" type="number" min="1" max="9" value="5" style="width:60px"></label><span class="hint">The most players a lineup may take from one NBA team.</span>
-          <label class="chk" title="No player in more than this many of the teams (blank = no limit). Locked players are not capped.">Max teams per player <input id="maxexp" type="number" min="1" max="50" placeholder="any" style="width:60px"></label><span class="hint">No player in more than this many of your teams. Blank means no limit.</span>
-        </div>
-        <p class="small mute" style="margin:4px 0 4px">Extra rules a method may switch on:</p>
-        <div class="row">
-          <label class="chk" title="On a stud night: every team holds 2+ of the 4 studs and 3+ of the 5 best values (FINDINGS F43, F46). Other nights: the normal build."><input id="studmode" type="checkbox"> Stud method</label>
-          <label class="chk" title="Each position's two best players by the build's number (ten stars) are each put in at least two of the teams (one if fewer than eight teams); the first team is the plain best (amendment 102, F115)."><input id="starcover" type="checkbox"> Star cover</label>
-          <label class="chk" title="The clean-sheet models fitted to this season's $15 multi-game contests, one per slate size (FINDINGS F74-F80). Its own numbers and team rules replace the sliders, differ by, max per team and max teams per player while it is ticked."><input id="fitmode" type="checkbox"> Slate-size model</label>
-          <select id="fitpick" style="width:auto;max-width:100%" title="Which model: the one for the slate's size, or a size of your choosing"><option value="auto">for this slate's size</option><option value="fit7b">7+ games model</option><option value="fit7">7+ games model, first version</option><option value="fit46b">4-6 games model</option><option value="fit23">2-3 games model</option><option value="propsval5">Grid recipe</option></select>
-          <label class="chk"><input id="usestacks" type="checkbox"> Game stacks</label>
-        </div>
-        <div id="stacks" class="hide small">
-          <div class="row"><label class="chk">Each lineup from at most <input id="nstack" type="number" min="1" max="9" value="2" style="width:56px"> games</label></div>
-          <p class="mute">A maximum: nobody is forced in from any game. Tick which games the lineups may use (the top games by bookmaker total plus key players out are ticked for you; a $9k+ player listed out counts 12 points of total); untick all to let the solver choose from every game. Tested 2024-26: stacks lost in both seasons (FINDINGS F21), so this is your call and off by default.</p>
-          <div id="stacklist"></div>
-        </div>
-      </details>
     </div>
     <div id="result" class="card hide">
-      <h2 style="display:flex;gap:10px;align-items:center"><span class="stepn">4</span> Save and enter</h2>
+      <h2 style="display:flex;gap:10px;align-items:center"><span class="stepn">5</span> Save and enter</h2>
       <p id="enterline" class="small" style="margin:0 0 8px"></p>
       <div class="row"><button id="csv">Download DraftStars CSV</button><button id="save" class="p">Save build</button><button id="send">Save to My Teams</button><span id="savemsg" class="mute"></span></div>
     <p id="sendmsg" class="small mute"></p>
@@ -204,6 +228,11 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
       <div id="lineups"></div>
       <div id="exposure" class="small mute"></div>
     </div>
+  </div>
+
+  <div class="pane hide" data-t="methods">
+    <p class="small mute" style="margin:0 0 10px">What each method is, what it was built for, and how it has done this season on paper. Nothing on this tab changes a build.</p>
+    <div id="methodsbody"></div>
   </div>
 
   <div class="pane hide" data-t="rapid">
@@ -363,8 +392,10 @@ async function attachLines(s) {
 
 // Measurement's two reads come from the dfs-measure function (owner, 27 Nov 2026: the slate sizes single / 2 / 3-4 / 5-8 / 9+)
 const MEASURE_API = "https://gpupsgkyyldqyfemtjml.supabase.co/functions/v1/dfs-measure";
+// the Methods tab's returns come from their own small function (12 Dec 2026)
+const METHODS_API = "https://gpupsgkyyldqyfemtjml.supabase.co/functions/v1/dfs-methods";
 async function api(path, opts = {}) {
-  const r = await fetch((/^\/(results|pnl|bestteam)(\?|$)/.test(path) ? MEASURE_API : API) + "/api" + path, { ...opts, headers: { ...(opts.headers || {}), "x-app-pin": store.get("dfs_pin") || "", "x-app-user": store.get("dfs_name") || "Dale", "content-type": "application/json" } });
+  const r = await fetch((/^\/methods(\?|$)/.test(path) ? METHODS_API : /^\/(results|pnl|bestteam)(\?|$)/.test(path) ? MEASURE_API : API) + "/api" + path, { ...opts, headers: { ...(opts.headers || {}), "x-app-pin": store.get("dfs_pin") || "", "x-app-user": store.get("dfs_name") || "Dale", "content-type": "application/json" } });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && j.reason === "bad_pin") { store.set("dfs_pin", null); refreshSession(); }
   if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
@@ -378,6 +409,7 @@ function showTab(t) {
   if (t === "measure") loadMeasure();
   if (t === "rapid" && !S.rapid) loadRapid();
   if (t === "swaps") loadSwapContests();
+  if (t === "methods") loadMethods();
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
   document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("hide", p.dataset.t !== t));
   $("mixcard").classList.toggle("hide", t === "rapid" ? false : (!S.slate || t !== "value"));
@@ -520,6 +552,7 @@ async function loadSlate(quiet, stay) {
     const keepMethod = $("method").value;
     fillMethods();
     if ([...$("method").options].some((o) => o.value === keepMethod && !o.disabled)) $("method").value = keepMethod;
+    else if (keepMethod) S.newContest = true;          // the method it was on is no longer listed: start on the primary
     const byDs = new Map(S.pool.map((p) => [String(p.ds_id), p.i]));
     S.marks = {};
     for (const [d, m] of Object.entries(keptMarks)) if (byDs.has(String(d))) S.marks[byDs.get(String(d))] = m;
@@ -578,13 +611,16 @@ function mixOf(p, w) {
   if (mode === "off") return m;
   // half (owner, 11 Nov 2026; FINDINGS F78, Measurement sghalf): half the books' number, half the
   // sliders' mix scaled to the books; a player the books have at 0 is out
-  if (mode === "half" || mode === "halfbl") {
+  // share (owner, 12 Dec 2026: "props should also be a slider"): the same blend at any share of the books, from Build's
+  // Custom sliders; 50% is half props, and half props with the blowout tick is halfbl
+  if (mode === "half" || mode === "halfbl" || mode === "share") {
+    const a = mode === "share" ? (S.propShare ?? 50) / 100 : 0.5;
     const cal = m == null ? null : m * propsK(w, S.slate && S.slate.rules.captain ? 4 : 10);
     if (p.pr === 0) return 0;
     // halfbl (owner, 23 Nov 2026: "Build and measure"; PREREG_sources amendment 60, Measurement
     // halfbl): a player in a game the books have at a spread of 10+ is marked down 5%
-    const k = mode === "halfbl" && blowout(p) ? 0.95 : 1;
-    if (p.pr != null && !prStale(p)) return k * (cal == null ? p.pr : 0.5 * p.pr + 0.5 * cal);
+    const k = (mode === "halfbl" || (mode === "share" && S.shareBl)) && blowout(p) ? 0.95 : 1;
+    if (p.pr != null && !prStale(p)) return k * (cal == null ? p.pr : a * p.pr + (1 - a) * cal);
     return cal == null ? null : k * cal;
   }
   // a line the other sources have left behind (⚠ out of date) gives way to the mix
@@ -841,7 +877,7 @@ function renderMarks() {
     inp.value = markCount(i);
   });
 }
-$("nlu").addEventListener("change", renderMarks); $("nlu").addEventListener("change", renderSpec);
+// (Teams is an Adjust row now: its change listeners are with the others, below applyMethod)
 for (const id of ["fitpick", "nstack"]) document.addEventListener("change", (e) => { if (e.target && e.target.id === id) renderSpec(); });
 
 // ── build ───────────────────────────────────────────────────────────────
@@ -866,19 +902,19 @@ $("build").onclick = async () => {
     }
     const fit = $("fitmode").checked ? fitPlan() : null;
     const pool = fit ? solverPool().map((p) => ({ ...p, mean: fit.num.get(p.i) || 0 })) : solverPool();
-    if (fit) { rules.maxPerTeam = Math.min(rules.maxPerTeam, fit.c.mpt || 99); for (const i of fit.ban) banned.add(i); }
+    if (fit) for (const i of fit.ban) banned.add(i);       // its max per team, differ by and player limit load into Adjust as its standard
     if (!pool.some((p) => p.mean > 0)) throw new Error("no player has a projection in this mix: move up the slider of a source that shows a time under 'Numbers as of'");
     const t0 = Date.now();
     const N = nTeams(), used = {};
     const base = { minDiff: +$("mindiff").value || 1, maxGames: stacks ? stacks.maxGames : null, games: stacks && stacks.games.length ? new Set(stacks.games) : null };
     const lockAs = locked.map(([i, s]) => [i, s === "ANY" ? "ANY" : (pool.find((p) => p.i === i)?.pos[0] || s)]);
     const plan = $("studmode").checked && !fit ? studPlan() : null;
-    if (fit) { base.minDiff = fit.c.d; base.require = fit.require.length ? fit.require : undefined; base.minFromGame = fit.c.g || null; }
+    if (fit) { base.require = fit.require.length ? fit.require : undefined; base.minFromGame = fit.c.g || null; }
     if (plan && plan.close) {
       if (plan.studs.length < 2 || plan.core.length < 3) throw new Error("stud night, but too few studs or value players have a projection: check the Value tab");
       base.require = [{ ids: new Set(plan.studs.map((p) => p.i)), k: 2 }, { ids: new Set(plan.core.map((p) => p.i)), k: 3 }];
     }
-    const maxExp = fit ? fit.c.cap || null : Math.max(0, Math.round(+$("maxexp").value || 0)) || null;
+    const maxExp = Math.max(0, Math.round(+$("maxexp").value || 0)) || null;
     const capRule = rules.captain ? captainRule($("method").value, pool) : null;
     // Midtier madness (owner, 6 Dec 2026: "Build as dropdown option"; Measurement's midtier, amendment 111): nobody over
     // $14k (a lock stands), and exactly one player under $8k in every team
@@ -915,7 +951,7 @@ $("build").onclick = async () => {
     }
     if (!lus.length && mid) throw new Error("no legal lineup under Midtier madness's price rule: loosen the locks or excludes (a locked player over $14k, or two locked under $8k, can't fit)");
     if (!lus.length) throw new Error(base.require ? "no legal lineup with the stud method's studs and value core: loosen the locks or excludes" : "no legal lineup: loosen the locks, or allow more games in the stack");
-    S.lineups = lus; S.pick = new Set(lus.map((_, k) => k)); S.settings = { method: $("method").value, weights: weights(), raw: { dc: +$("w_dc").value, bm: +$("w_bm").value, rw: +$("w_rw").value, props: $("propsmode").value }, n: +$("nlu").value, min_diff: +$("mindiff").value, max_per_team: rules.maxPerTeam, locks: locked.map(([i]) => S.pool[i].ds_id), excludes: [...banned].map((i) => S.pool[i].ds_id), mark_counts: Object.fromEntries(Object.entries(S.markN || {}).map(([i, c]) => [S.pool[+i]?.ds_id, c])), stacks, max_exposure: maxExp, props_cover: propsCover(), star_cover: stars.length ? stars.map((p) => S.pool[p.i].ds_id) : null,
+    S.lineups = lus; S.pick = new Set(lus.map((_, k) => k)); S.settings = { method: $("method").value, weights: weights(), raw: { dc: +$("w_dc").value, bm: +$("w_bm").value, rw: +$("w_rw").value, props: $("propsmode").value, share: $("propsmode").value === "share" ? (S.propShare ?? 50) : null, bl: $("propsmode").value === "share" ? !!S.shareBl : null }, n: +$("nlu").value, min_diff: +$("mindiff").value, max_per_team: rules.maxPerTeam, locks: locked.map(([i]) => S.pool[i].ds_id), excludes: [...banned].map((i) => S.pool[i].ds_id), mark_counts: Object.fromEntries(Object.entries(S.markN || {}).map(([i, c]) => [S.pool[+i]?.ds_id, c])), stacks, max_exposure: maxExp, props_cover: propsCover(), star_cover: stars.length ? stars.map((p) => S.pool[p.i].ds_id) : null,
       stud: plan ? { night: !!plan.close, game: plan.top ? `${plan.top.away}@${plan.top.home}` : null, total: plan.top ? plan.top.btotal : null, spread: plan.top ? plan.top.spread : null,
                      studs: plan.close ? plan.studs.map((p) => p.ds_id) : [], core: plan.close ? plan.core.map((p) => p.ds_id) : [] } : null };
     renderLineups(pool);
@@ -1060,26 +1096,26 @@ function renderSgLine() {
 // numbers; the old setup buttons are its entries. A setting changed by hand makes it Custom. ──
 const METHODS = {
   propscal: { name: "Props calibrated", multi: 1, single: 1, line: "Bookmaker props where the books price a player; the three sources, scaled to the props, for the rest. The plainest build, with the longest record. The 3-4 game primary on 5-6 Dec 2026; from 7 Dec every multi-game slate size is on Half props, blowouts down (one method: picking by slate size did no better)." },
-  propsstar: { name: "Props calibrated + star cover", multi: 1, line: "Props calibrated, and each position's two best players (ten stars) in at least two of the ten teams. The 3-4 game primary from 27 Nov to 4 Dec 2026; chosen on this season's nine 3-4 game $15 contests (+59% against Props calibrated's +29%), the same nights it was judged on, so its lead was in-sample. Props calibrated is the primary there from 5 Dec." },
-  fit: { name: "Slate-size model", multi: 1, line: "" },
+  propsstar: { hidden: 1, name: "Props calibrated + star cover", multi: 1, line: "Props calibrated, and each position's two best players (ten stars) in at least two of the ten teams. The 3-4 game primary from 27 Nov to 4 Dec 2026; chosen on this season's nine 3-4 game $15 contests (+59% against Props calibrated's +29%), the same nights it was judged on, so its lead was in-sample. Props calibrated is the primary there from 5 Dec." },
+  fit: { hidden: 1, name: "Slate-size model", multi: 1, line: "" },
   // the 2-3 games model on any slate size, as its own method (owner, 8 Dec 2026: "Against al advise, i want to run fit23
   // today. Can you add it as a dropdown item?", a 4-game slate, where the slate-size model would build fit46b). The same
   // as Slate-size model with "2-3 games model" picked under Settings; saved builds record fit23, so the swap alerts and
   // the post-slate report price them on fit23's number. Not a primary.
-  propsval5: { name: "Grid recipe: books, best values, differ by 5 (propsval5)", multi: 1, line: "The recipe the 8 Dec grid found: bookmaker props in full (the three sources scaled to them for players the books do not price), players in a 10+ spread game down 5%, 3 of the five best values in every team, ten teams differing by 5. It led the 9+ game slates on the scorecard; on smaller slates it did nothing special. In Measurement as propsval5. Not a primary: your call on the night." },
-  fit23: { name: "2-3 games model (fit23), any slate size", multi: 1, line: "The 2-3 games model whatever the size of the slate (on a 4+ game slate the Slate-size model would use another model). Fitted to 20 Oct-10 Nov's 2-3 game $15 contests; on the 2-game slates after it was fitted it was clearly behind Half props, blowouts down. Not a primary: your call on the night." },
-  stud: { name: "Stud method", multi: 1, line: "" },
+  propsval5: { name: "Grid recipe (propsval5)", multi: 1, line: "The recipe the 8 Dec grid found: bookmaker props in full (the three sources scaled to them for players the books do not price), players in a 10+ spread game down 5%, 3 of the five best values in every team, ten teams differing by 5. It led the 9+ game slates on the scorecard; on smaller slates it did nothing special. In Measurement as propsval5. Not a primary: your call on the night." },
+  fit23: { name: "2-3 games model (fit23)", multi: 1, line: "The 2-3 games model whatever the size of the slate (on a 4+ game slate the Slate-size model would use another model). Fitted to 20 Oct-10 Nov's 2-3 game $15 contests; on the 2-game slates after it was fitted it was clearly behind Half props, blowouts down. Not a primary: your call on the night." },
+  stud: { hidden: 1, name: "Stud method", multi: 1, line: "" },
   halfbl: { name: "Half props, blowouts down", multi: 1, line: "Half the bookmaker number, half the three sources scaled to it; players in a game with a spread of 10+ marked down 5%; ten plain teams differing by 3. The best build from 1 November that wasn't fitted to the season (+67% on the $15 contests on paper, 20 Oct-21 Nov, paid as the full field pays); in Measurement as halfbl (its test is the nights from 22 Nov)." },
-  raw8: { name: "Raw props, max 8 of 10 teams a player", multi: 1, line: "Bookmaker props where priced, the even split of the three sources for the rest; no player in more than 8 teams." },
+  raw8: { hidden: 1, name: "Raw props, max 8 of 10 teams a player", multi: 1, line: "Bookmaker props where priced, the even split of the three sources for the rest; no player in more than 8 teams." },
   sghalf: { name: "Single game: half props", single: 1, line: "" },
   // the two single-game captain rules Measurement grades (amendments 9-10), as builds (owner, 5 Dec 2026: "Both")
-  midtier: { name: "Midtier madness", multi: 1, line: "Half props, blowouts down's number and teams, with one rule on prices: exactly one player under $8k, the other eight $8k to $14k (nobody dearer). Measurement's midtier: on the season's 49 slates clearly behind Half props, blowouts down on every measure at both fees (field beaten at $15 45% against 63%, teams cashing 2.3 against 4.2), most on 2-game slates, where the rule costs the most projected points (F121). Added as a choice on the owner's word, 6 Dec 2026; not a primary." },
+  midtier: { hidden: 1, name: "Midtier madness", multi: 1, line: "Half props, blowouts down's number and teams, with one rule on prices: exactly one player under $8k, the other eight $8k to $14k (nobody dearer). Measurement's midtier: on the season's 49 slates clearly behind Half props, blowouts down on every measure at both fees (field beaten at $15 45% against 63%, teams cashing 2.3 against 4.2), most on 2-game slates, where the rule costs the most projected points (F121). Added as a choice on the owner's word, 6 Dec 2026; not a primary." },
   sgc6: { name: "Single game: captain from the top 6", single: 1, line: "Props calibrated; the captain must be one of the six highest projected (no bench captain). Measurement's propscal_c6: 27 single-game contests to 3 Dec at 5 teams, $15 −18%, $2 +7%." },
   sgfav: { name: "Single game: favourite's star captain", single: 1, line: "Props calibrated; the captain is the highest-projected player on the bookies' favourite (no build on a pick'em or before the line is posted). Measurement's propscal_fav: 27 single-game contests to 3 Dec at 5 teams, $15 +25%, $2 +57%." },
   // the favourite's star with the other five spots tighter (owner, 11 Dec 2026, on F164: "That is something to act on. It's a
   // significant gap"): the same captain rule, teams differing by 2, ten teams where the contest takes ten. Measurement's
   // propscal_fav2, graded from the 9 Dec slate. Not a primary.
-  sgfav2: { name: "Single game: favourite's star captain, differ by 2 (ten teams)", single: 1, line: "The favourite's star as captain in every team, with the other five spots tighter: teams differ by 2 players, not 3, and it builds ten teams where the contest takes ten (the single-game $15 pays ten-team sets; smaller sets lose). On this season's $15 single-game contests to 8 Dec, on paper at ten teams: $1.26 back a dollar against $0.96 at differ by 3, ahead in both parts of the season; at five teams no better. Those are the nights it was found on, so its test is from 9 Dec (Measurement's propscal_fav2). No build on a pick'em or before the line is posted. Not a primary." },
+  sgfav2: { hidden: 1, name: "Single game: favourite's star captain, differ by 2 (ten teams)", single: 1, line: "The favourite's star as captain in every team, with the other five spots tighter: teams differ by 2 players, not 3, and it builds ten teams where the contest takes ten (the single-game $15 pays ten-team sets; smaller sets lose). On this season's $15 single-game contests to 8 Dec, on paper at ten teams: $1.26 back a dollar against $0.96 at differ by 3, ahead in both parts of the season; at five teams no better. Those are the nights it was found on, so its test is from 9 Dec (Measurement's propscal_fav2). No build on a pick'em or before the line is posted. Not a primary." },
   custom: { name: "Custom", multi: 1, single: 1, line: "Your own numbers and settings (open Projection numbers and Settings)." },
 };
 function methodKind() { return S.slate && S.slate.rules.captain ? "single" : "multi"; }
@@ -1106,14 +1142,13 @@ const BRACKET_WORDS = { single: "single-game slates", multi2f: "2-game slates", 
 function primaryMethod() { return PRIMARY[bracketKey()]; }
 function methodName(k) { return k === "fit" ? FIT_NAME[{ multi2f: "fit23", multi9: "fit7b" }[bracketKey()] || fitChoice()] : METHODS[k].name; }
 function fillMethods() {
-  const kind = methodKind(), g = (S.slate && S.slate.games || []).length, prim = primaryMethod();
-  // every method is listed; the ones for the other kind of contest are greyed out, so nothing goes missing
-  // (owner, 16 Nov 2026: "Where is single slate method?" with a multi-game contest loaded)
-  const other = kind === "single" ? "multi-game contests only" : "load a single-game contest";
-  const rank = ([k, m]) => (k === prim ? 2 : 0) + (m[kind] ? 1 : 0);
-  $("method").innerHTML = Object.entries(METHODS).sort((a, b) => rank(b) - rank(a)).map(([k, m]) => m[kind]
-    ? `<option value="${k}">${k === prim ? "★ " : ""}${k === "fit" ? `${FIT_NAME[fitChoice()]} (this slate: ${g} games)` : m.name}${k === prim ? " · primary" : ""}</option>`
-    : `<option value="${k}" disabled>${k === "fit" ? "Slate-size model" : m.name} (${other})</option>`).join("");
+  const kind = methodKind(), prim = primaryMethod();
+  // only the methods for the contest loaded, the primary first, Custom last (owner, 12 Dec 2026: the Build tab was "too
+  // complex"; the Methods tab explains each one). Props calibrated is a multi-game entry; single game has its own three.
+  const list = Object.entries(METHODS).filter(([k, m]) => m[kind] && !m.hidden && k !== "custom" && !(k === "propscal" && kind === "single"))
+    .sort((x, y) => (y[0] === prim) - (x[0] === prim));
+  $("method").innerHTML = list.map(([k, m]) => `<option value="${k}">${k === prim ? "★ " : ""}${m.name}${k === prim ? " · primary" : ""}</option>`).join("")
+    + `<option value="custom">Custom: my own numbers</option>`;
 }
 function renderPrimaryLine() {
   const el = $("primaryline"), prim = primaryMethod(), words = BRACKET_WORDS[bracketKey()];
@@ -1128,32 +1163,32 @@ function renderPrimaryLine() {
 // read from the settings as they stand (so a full method shows everything it does), the essays behind a fold
 function renderSpec() {
   const el = $("spec"); if (!el || !S.slate) { if (el) el.innerHTML = ""; return; }
-  const w = weights(), pm = $("propsmode").value, cap = !!S.slate.rules.captain, N = nTeams();
+  const w = weights(), pm = $("propsmode").value, cap = !!S.slate.rules.captain, N = nTeams(), m = $("method").value;
   const src = `the three sources (DC ${Math.round(100 * w.dc)} / BM ${Math.round(100 * w.bm)} / RW ${Math.round(100 * w.rw)})`;
-  let nums = [], teams = [];
+  let nums = [], rules = [];
   const f = $("fitmode").checked ? fitPlan() : null;
-  if (f) { nums = [...f.numbers]; teams = [...f.teams, ...f.notes]; }
+  if (f) { nums = [...f.numbers]; rules = [...f.notes]; }
   else {
-    if (pm === "off") nums.push(`${src[0].toUpperCase()}${src.slice(1)}; no bookmaker props`);
+    if (pm === "off") nums.push(`${src}; no bookmaker props`);
     else if (pm === "raw") nums.push("Bookmaker props where a player is priced", `Unpriced players: ${src}, as they are`);
     else if (pm === "cal") nums.push("Bookmaker props where a player is priced", `Unpriced players: ${src}, scaled to the props`);
+    else if (pm === "share") nums.push(`${S.propShare ?? 50}% bookmaker props, ${100 - (S.propShare ?? 50)}% ${src} scaled to the props`);
     else nums.push(`Half bookmaker props, half ${src} scaled to the props`);
-    if (pm === "halfbl") nums.push("Players in a game with a spread of 10+ marked down 5%." + blowoutLine());
-    teams.push(`${N} team${N > 1 ? "s" : ""}, any two differing by ${+$("mindiff").value || 3}+ players`);
-    if (cap) teams.push("One captain a team: 1.5 times the points and the price");
-    if (!cap && $("method").value === "midtier") teams.push(`Exactly one player under $${MID_DUD / 1000}k, the other eight $${MID_DUD / 1000}k to $${MID_TOP / 1000}k: nobody dearer`);
-    if (cap && $("method").value === "sgc6") teams.push("The captain is one of the six highest projected (no bench captain)");
-    if (cap && ($("method").value === "sgfav" || $("method").value === "sgfav2")) { const g = (S.slate.games || [])[0]; teams.push(g && g.spread != null && +g.spread !== 0 ? `The captain is the favourite's (${code(g.spread < 0 ? g.home : g.away)}) highest-projected player` : "The captain is the favourite's highest-projected player (no line yet, or a pick'em: it won't build)"); }
-    const mt = +$("maxteam").value, dflt = (S.slate.rules.maxPerTeam) || 5;
-    if (mt && mt !== dflt) teams.push(`At most ${mt} players from one NBA team`);
-    if (+$("maxexp").value) teams.push(`No player in more than ${+$("maxexp").value} of the teams`);
-    if ($("starcover").checked) teams.push("Star cover: each position's two best players in at least two of the teams");
-    if ($("studmode").checked) teams.push("Stud method: on a stud night, 2+ of the top game's four studs and 3+ of the five best values in every team");
-    if ($("usestacks").checked) teams.push(`Game stacks: each lineup from at most ${+$("nstack").value || 2} games`);
-    if (teams.length === 1 + (cap ? 1 : 0)) teams.push("No other rule");
+    if (pm === "halfbl" || (pm === "share" && S.shareBl)) nums.push("Players in a game with a spread of 10+ marked down 5%." + blowoutLine());
+    if (!cap && m === "midtier") rules.push(`Exactly one player under $${MID_DUD / 1000}k, the other eight $${MID_DUD / 1000}k to $${MID_TOP / 1000}k: nobody dearer`);
+    if (cap && m === "sgc6") rules.push("The captain is one of the six highest projected (no bench captain)");
+    if (cap && (m === "sgfav" || m === "sgfav2")) { const g = (S.slate.games || [])[0]; rules.push(g && g.spread != null && +g.spread !== 0 ? `The captain is the favourite's (${code(g.spread < 0 ? g.home : g.away)}) highest-projected player, in every team` : "The captain is the favourite's highest-projected player (no line yet, or a pick'em: it won't build)"); }
+    if ($("starcover").checked) rules.push("Star cover: each position's two best players in at least two of the teams");
+    if ($("studmode").checked) rules.push("Stud method: on a stud night, 2+ of the top game's four studs and 3+ of the five best values in every team");
   }
-  const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  el.innerHTML = `<h4>Numbers it uses</h4><ul>${nums.map((t) => `<li>${cap1(t)}</li>`).join("")}</ul><h4>How it builds the teams</h4><ul>${teams.map((t) => `<li>${cap1(t)}</li>`).join("")}</ul>`;
+  if (!rules.length) rules.push(cap ? "None: any player can captain" : "None");
+  // the spread is whatever Adjust holds, for every method
+  const mt = +$("maxteam").value, dflt = (S.slate.rules.maxPerTeam) || 5, spread = [`${N} team${N > 1 ? "s" : ""}, any two differing by ${+$("mindiff").value || 3}+ players`];
+  if (mt && mt !== dflt) spread.push(`At most ${mt} players from one NBA team`);
+  if (+$("maxexp").value) spread.push(`No player in more than ${+$("maxexp").value} of the teams`);
+  if ($("usestacks").checked) spread.push(`Each lineup from at most ${+$("nstack").value || 2} games`);
+  const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1), li = (x) => x.map((t) => `<div>${cap1(t)}</div>`).join("");
+  el.innerHTML = `<dl class="recipe"><dt>Number</dt><dd>${li(nums)}</dd><dt>Special rule</dt><dd>${li(rules)}</dd><dt>Spread</dt><dd>${li(spread)}</dd></dl>`;
   const nl = $("numline"); if (nl) nl.textContent = $("mixsum").textContent;
 }
 function renderFresh() {
@@ -1175,34 +1210,107 @@ function renderEnterLine() {
 }
 new MutationObserver(() => { renderFresh(); renderEnterLine(); }).observe($("ages"), { childList: true, subtree: true, characterData: true });
 $("tovalue").onclick = () => { showTab("value"); $("mixcard").open = true; };
+$("tomethods").onclick = () => { const m = $("method").value; showTab("methods"); const el = document.getElementById("mi_" + m); if (el) el.scrollIntoView({ block: "start" }); };
 function renderMethodLine() {
   renderPrimaryLine();
   const m = METHODS[$("method").value];
   $("methodline").textContent = m ? m.line + ($("method").value === "halfbl" ? blowoutLine() : "") : "";
-  const w = weights(), pm = { off: "no bookmaker props", cal: "props calibrated", raw: "props raw", half: "half props", halfbl: "half props, blowouts down 5%" }[$("propsmode").value];
+  const w = weights(), pm = { off: "no bookmaker props", cal: "props calibrated", raw: "props raw", half: "half props", halfbl: "half props, blowouts down 5%", share: `${S.propShare ?? 50}% props${S.shareBl ? ", blowouts down 5%" : ""}` }[$("propsmode").value];
   $("mixsum").textContent = `${Math.round(100 * w.dc)} / ${Math.round(100 * w.bm)} / ${Math.round(100 * w.rw)} DC/BM/RW · ${pm}`;
-  renderSpec();
+  syncCustom(); renderAdjust(); renderSpec();
 }
+// Adjust (owner, 12 Dec 2026: "the ability to customise - game stack, differ by and max per team" on any method; on 11 Dec
+// the favourite's star could not be run at differ by 2, because any change made the method Custom and dropped its captain
+// rule). Each method has a standard spread; picking the method loads it; changing a row keeps the method and its rules.
+function stdOf(m) {
+  const cap = methodKind() === "single", slateMpt = (S.slate && S.slate.rules.maxPerTeam) || 5;
+  const st = { n: Math.min(cap ? 5 : 10, S.maxN || 15), d: 3, mpt: slateMpt, cap: "", stack: 0 };
+  if (m === "fit" || FIT_METHOD[m]) { const c = FIT[FIT_METHOD[m] || fitChoice()]; st.d = c.d; st.mpt = Math.min(slateMpt, c.mpt || slateMpt); st.cap = c.cap || ""; }
+  if (m === "raw8") st.cap = 8;
+  if (m === "sgfav2") { st.d = 2; st.n = Math.min(10, S.maxN || 15); }
+  return st;
+}
+function adjNow() {
+  return { n: nTeams(), d: +$("mindiff").value || 3, mpt: +$("maxteam").value || 5, cap: Math.round(+$("maxexp").value || 0) || "",
+           stack: $("usestacks").checked ? Math.max(1, +$("nstack").value || 2) : 0 };
+}
+function setAdjust(st) {
+  $("nlu").value = st.n; $("mindiff").value = st.d; $("maxteam").value = st.mpt; $("maxexp").value = st.cap;
+  $("usestacks").checked = false; $("stacks").classList.add("hide");
+}
+function adjStep(a, d) {
+  const cap = methodKind() === "single", now = adjNow(), G = (S.slate && S.slate.games || []).length || 1;
+  const fire = (id) => $(id).dispatchEvent(new Event("change", { bubbles: true }));
+  if (a === "nlu") { $("nlu").value = Math.max(1, Math.min(S.maxN || 15, now.n + d)); fire("nlu"); }
+  if (a === "mindiff") { $("mindiff").value = Math.max(1, Math.min(cap ? 5 : 8, now.d + d)); fire("mindiff"); }
+  if (a === "maxteam") { $("maxteam").value = Math.max(1, Math.min((S.slate && S.slate.rules.maxPerTeam) || 5, now.mpt + d)); fire("maxteam"); }
+  if (a === "maxexp") {          // 1 … one fewer than the teams, then any
+    const top = Math.max(1, now.n - 1);
+    $("maxexp").value = now.cap === "" ? (d < 0 ? top : "") : (now.cap + d > top ? "" : Math.max(1, now.cap + d)); fire("maxexp");
+  }
+  if (a === "stack") {           // 1 … one fewer than the slate's games, then off
+    const top = Math.max(1, G - 1), v = now.stack === 0 ? (d < 0 ? top : 0) : (now.stack + d > top ? 0 : Math.max(1, now.stack + d));
+    if (v) $("nstack").value = v;
+    $("usestacks").checked = v > 0; fire("usestacks");
+  }
+}
+function renderAdjust() {
+  if (!S.slate || !$("v_nlu")) return;
+  const m = $("method").value, st = stdOf(m), now = adjNow(), cap = methodKind() === "single";
+  const show = (id, v, sv, fmt = (x) => x) => { const el = $("v_" + id); el.className = "val" + (v !== sv ? " chg" : ""); el.innerHTML = fmt(v) + (v !== sv ? `<small>std ${fmt(sv)}</small>` : ""); };
+  show("nlu", now.n, st.n); show("mindiff", now.d, st.d); show("maxteam", now.mpt, st.mpt);
+  show("maxexp", now.cap, st.cap, (x) => (x === "" ? "any" : x)); show("stack", now.stack, 0, (x) => (x ? x : "off"));
+  $("stackrow").classList.toggle("hide", cap);
+  $("l_nlu").textContent = `This contest takes up to ${S.maxN || 15} a person`;
+  const ed = [];
+  if (now.n !== st.n) ed.push(`${now.n} teams`);
+  if (now.d !== st.d) ed.push(`differ by ${now.d}`);
+  if (now.mpt !== st.mpt) ed.push(`max ${now.mpt} a team`);
+  if (now.cap !== st.cap) ed.push(now.cap === "" ? "no player limit" : `max ${now.cap} teams a player`);
+  if (now.stack) ed.push(`from at most ${now.stack} game${now.stack > 1 ? "s" : ""}`);
+  $("editpill").innerHTML = ed.length && m !== "custom" ? `<span class="edpill">Edited: ${ed.join(", ")}</span>` : "";
+  $("resetadj").classList.toggle("hide", !ed.length);
+  $("tomethods").classList.toggle("hide", m === "custom");
+}
+$("adj").onclick = (e) => { const b = e.target.closest("button[data-a]"); if (b) adjStep(b.dataset.a, +b.dataset.s); };
+for (const id of ["nlu", "mindiff", "maxteam", "maxexp", "usestacks"]) $(id).addEventListener("change", () => { renderMarks(); renderAdjust(); renderSpec(); renderEnterLine(); });
+$("resetadj").onclick = () => { setAdjust(stdOf($("method").value)); renderMarks(); renderAdjust(); renderSpec(); renderEnterLine(); };
+// Custom's numbers on Build (owner, 12 Dec 2026: "custom allows us to use sliders per usual - but props should also be a
+// slider"): the share of the bookmakers' number, then the three sources' split of the rest. They drive the same controls
+// as Value's Projection numbers card; 0 / 50 / 100% are the off / half / calibrated settings Measurement grades.
+function propsState() {
+  const pm = $("propsmode").value;
+  return pm === "off" ? [0, false] : pm === "cal" || pm === "raw" ? [100, false] : pm === "half" ? [50, false] : pm === "halfbl" ? [50, true] : [S.propShare ?? 50, !!S.shareBl];
+}
+function setProps(share, bl) {
+  bl = bl && methodKind() === "multi";
+  S.propShare = share; S.shareBl = bl;
+  $("propsmode").value = share === 0 && !bl ? "off" : share === 100 && !bl ? "cal" : share === 50 ? (bl ? "halfbl" : "half") : "share";
+}
+function syncCustom() {
+  const on = $("method").value === "custom", o = $("propsmode").querySelector('option[value="share"]');
+  if (o) o.textContent = `${S.propShare ?? 50}% props, the rest the sliders' mix scaled to them${S.shareBl ? ", 10+ spread games down 5%" : ""} (Build's Custom sliders)`;
+  $("customnums").classList.toggle("hide", !on);
+  if (!on || !S.slate) return;
+  const [share, bl] = propsState(), w = weights();
+  $("b_pr").value = share; $("bo_pr").textContent = share + "%"; $("b_bl").checked = bl; $("b_blrow").classList.toggle("hide", methodKind() !== "multi");
+  for (const k of ["dc", "bm", "rw"]) { $("b_" + k).value = $("w_" + k).value; $("bo_" + k).textContent = Math.round(100 * w[k]) + "%"; }
+  $("b_rest").textContent = share === 100 ? "Players the books don't price use the three sources below, scaled to the books."
+    : share === 0 ? "No bookmaker props. The three sources, split like this:" : `The other ${100 - share}% is the three sources, split like this:`;
+}
+$("b_pr").oninput = () => { setProps(+$("b_pr").value, $("b_bl").checked); remix(); renderMethodLine(); };
+$("b_bl").onchange = () => { setProps(+$("b_pr").value, $("b_bl").checked); remix(); renderMethodLine(); };
+for (const k of ["dc", "bm", "rw"]) $("b_" + k).oninput = () => { balance(k, +$("b_" + k).value); $("n_" + k).value = $("w_" + k).value; remix(); renderMethodLine(); };
 function applyMethod(m) {
   $("method").value = m;
   store.set("method_" + bracketKey(), m);
+  $("studmode").checked = m === "stud"; $("starcover").checked = m === "propsstar";
+  $("fitmode").checked = m === "fit" || !!FIT_METHOD[m]; $("fitpick").value = FIT_METHOD[m] || "auto";
   if (m !== "custom") {
-    const cap = methodKind() === "single";
-    $("studmode").checked = false; $("fitmode").checked = false; $("fitpick").value = "auto"; $("starcover").checked = m === "propsstar";
-    $("usestacks").checked = false; $("stacks").classList.add("hide");
-    $("mindiff").value = 3; $("maxteam").value = (S.slate && S.slate.rules.maxPerTeam) || 5; $("maxexp").value = "";
-    setMix(33, 33, 33); $("nlu").value = Math.min(cap ? 5 : 10, S.maxN || 15);
+    setMix(33, 33, 33);
     $("propsmode").value = m === "raw8" ? "raw" : m === "sghalf" ? "half" : m === "halfbl" || m === "midtier" ? "halfbl" : "cal";
-    if (m === "raw8") $("maxexp").value = 8;
-    if (m === "sgfav2") { $("mindiff").value = 2; $("nlu").value = Math.min(10, S.maxN || 15); }
-    if (m === "stud") $("studmode").checked = true;
-    if (m === "fit" || FIT_METHOD[m]) {
-      $("fitmode").checked = true;
-      if (FIT_METHOD[m]) $("fitpick").value = FIT_METHOD[m];
-      const c = FIT[fitChoice()];
-      $("mindiff").value = c.d; $("maxteam").value = c.mpt || $("maxteam").value; $("maxexp").value = c.cap || "";
-    }
-  } else { $("adv").open = true; }
+    setAdjust(stdOf(m));          // its standard spread; an edit never carries from one method to the next
+  }
   remix(); renderMarks(); renderStudLine(); renderFitLine(); renderSgLine(); renderMethodLine(); renderEnterLine();
 }
 // the single-game captain rules (mixgrade amendments 9 and 10): who may not captain. sgc6: anyone outside the six highest
@@ -1226,12 +1334,15 @@ function captainRule(m, pool) {
   }
   return null;
 }
-function toCustom() {                         // a setting changed by hand
-  if ($("method").value !== "custom") { $("method").value = "custom"; store.set("method_" + bracketKey(), "custom"); }
+function toCustom() {                         // the projection numbers changed by hand (Value's card): Custom, on those numbers
+  if ($("method").value !== "custom") {
+    $("method").value = "custom"; store.set("method_" + bracketKey(), "custom");
+    $("studmode").checked = false; $("starcover").checked = false; $("fitmode").checked = false;
+  }
   renderMethodLine();
 }
 $("method").onchange = () => applyMethod($("method").value);
-for (const id of ["mindiff", "maxteam", "maxexp", "usestacks", "studmode", "starcover", "fitmode", "propsmode", "w_dc", "w_bm", "w_rw", "n_dc", "n_bm", "n_rw"])
+for (const id of ["propsmode", "w_dc", "w_bm", "w_rw", "n_dc", "n_bm", "n_rw"])
   $(id).addEventListener(id.startsWith("w_") || id.startsWith("n_") ? "input" : "change", toCustom);
 for (const id of ["even", "dconly", "propscal"]) $(id).addEventListener("click", toCustom);
 // another size's model is still the slate-size method
@@ -1410,6 +1521,83 @@ function renderRapid() {
       <div class="tablewrap"><table><thead><tr><th class="c">#</th><th class="l">Player</th><th class="l">v</th><th>Our pick</th></tr></thead><tbody>${rows.map((r) => r.html).join("")}</tbody></table></div>
       <div>Rapid Fire 3 (3+ right): ${ev(p3, 1.8)}<br>Rapid Fire 5 (all 5): ${ev(p5, 20)}</div></div>`;
   }).join("");
+}
+
+// ── Methods tab (owner, 12 Dec 2026: "I feel like we need a method tab. It explains the specifics of the method, the
+// optimum slate size and an ROI underneath per slate size this season. It's purely informational") ──
+// One card for each method in the Build dropdown: what it does, its recipe, what it was built for, its paper return by
+// slate size counted only from the date its rule was set (`since`; never a night it was chosen on), and its weak point.
+// k = the teams the return is read at (ten multi-game, five single game). Under 20 contests a figure is greyed.
+const METHOD_INFO = [
+  { id: "halfbl", mix: "halfbl", kind: "multi", since: "2026-11-22", k: 10,
+    what: "Half the bookmakers' number and half the three sources scaled to it. Players in a game with a 10+ point spread are marked down 5%.",
+    number: "Half bookmaker props, half the three sources", rule: "10+ spread games down 5%", built: "Every multi-game slate size.",
+    weak: "The return is in the last half hour's numbers. Built 30+ minutes before the first tip it loses at $15." },
+  { id: "propscal", mix: "propscal", kind: "multi", since: "2026-10-24", k: 10,
+    what: "The bookmakers' number in full where they price a player. The three sources, scaled to the books, for everyone else.",
+    number: "Bookmaker props in full", rule: "None", built: "Every multi-game slate size. The longest record of any method.",
+    weak: "No rule of its own to lean on: it is only as good as the books' lines at the moment you build." },
+  { id: "fit23", mix: "fit23", kind: "multi", since: "2026-11-11", k: 10,
+    what: "Half props with $15k+ players marked up 8%, built around the top game: three of its four dearest players and three of the five best values in every team.",
+    number: "Half bookmaker props, $15k+ players up 8%", rule: "3 of the top game's four dearest; 3 of the five best values; a $15k+ small forward; no $15k+ centre",
+    built: "2 and 3 game slates. You have also run it on 4.", weak: "It cashes the least of any method. It is built to hit big or miss." },
+  { id: "propsval5", mix: "propsval5", kind: "multi", since: "2026-12-08", k: 10,
+    what: "Bookmaker props in full, 10+ spread games down 5%, three of the five best values in every team, and teams five players apart.",
+    number: "Bookmaker props in full", rule: "3 of the five best values in every team; 10+ spread games down 5%", built: "Found on 9+ game slates.",
+    weak: "Found on 8 December, so it has almost no record yet." },
+  { id: "sghalf", mix: "sghalf", kind: "single", since: "2026-11-11", k: 5,
+    what: "Half the bookmakers' number, half the three sources. The cruncher picks whichever captain projects best for his price.",
+    number: "Half bookmaker props, half the three sources", rule: "None: any player can captain", built: "Any single game.",
+    weak: "Its good early record was on the games it was fitted to." },
+  { id: "sgfav", mix: "propscal_fav", kind: "single", since: "2026-10-28", k: 5,
+    what: "Bookmaker props in full. The captain in every team is the favourite's highest-projected player.",
+    number: "Bookmaker props in full", rule: "Captain = the favourite's star, in every team", built: "A single game with a clear favourite. It won't build on a pick'em.",
+    weak: "Every team rides one captain. When he misses, they all miss." },
+  { id: "sgc6", mix: "propscal_c6", kind: "single", since: "2026-10-28", k: 5,
+    what: "Bookmaker props in full. The captain must be one of the six highest-projected players, so no bench captain.",
+    number: "Bookmaker props in full", rule: "Captain from the six highest projected", built: "Any single game.",
+    weak: "Its captain rule rarely changes the teams much from Props calibrated's." },
+];
+const METHOD_SIZES = { multi: [["2", "2 games"], ["3-4", "3-4 games"], ["5-8", "5-8 games"], ["9+", "9+ games"]], single: [["single", "Single game"]] };
+const METHOD_THIN = 20;      // contests at a slate size before a figure is more than a hint
+function methodSpread(m) {
+  const c = FIT_METHOD[m.id] ? FIT[FIT_METHOD[m.id]] : null;
+  return `${m.k} teams, differ by ${c ? c.d : 3}${c && c.cap ? `, no player in more than ${c.cap}` : ""}${c && c.mpt ? `, at most ${c.mpt} from one NBA team` : ""}`;
+}
+function renderMethods(rows) {
+  const el = $("methodsbody"); if (!el) return;
+  const by = new Map((rows || []).map((r) => [`${r.mix}|${r.fee}|${r.size}`, r]));
+  const day = (d) => new Date(d + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const roi = (r) => (r && r.cost > 0 ? r.won / r.cost - 1 : null);
+  const cell = (r) => { const v = roi(r); return v == null ? `<td class="few">–</td>` : `<td class="${r.contests < METHOD_THIN ? "few" : v > 0 ? "ok" : "bad"}">${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(Math.round(100 * v))}%</td>`; };
+  const prim = new Set(Object.values(PRIMARY));
+  const card = (m) => {
+    const body = rows == null ? `<tr><td class="l few" colspan="4">Loading this season's returns…</td></tr>` : METHOD_SIZES[m.kind].map(([sz, label]) => {
+      const a = by.get(`${m.mix}|15|${sz}`), b = by.get(`${m.mix}|2|${sz}`), n = Math.max(a ? a.contests : 0, b ? b.contests : 0);
+      return `<tr><td class="l">${label}</td>${cell(a)}${cell(b)}<td class="${n < METHOD_THIN ? "few" : ""}">${n || "none yet"}</td></tr>`;
+    }).join("");
+    return `<div class="card" id="mi_${m.id}">
+      <div class="mhead"><h3>${METHODS[m.id].name}</h3>${prim.has(m.id) ? `<span class="pripill">Primary</span>` : ""}</div>
+      <p style="margin:8px 0 0">${m.what}</p>
+      <dl class="recipe small"><dt>Number</dt><dd>${m.number}</dd><dt>Special rule</dt><dd>${m.rule}</dd><dt>Spread</dt><dd>${methodSpread(m)}</dd><dt>Built for</dt><dd>${m.built}</dd></dl>
+      <div class="tablewrap" style="max-height:none;margin-top:10px"><table style="margin:0"><thead><tr><th class="l">Since ${day(m.since)}</th><th>$15</th><th>$2 Mini</th><th>Contests</th></tr></thead><tbody>${body}</tbody></table></div>
+      <p class="small" style="margin:10px 0 0"><b>Weak point:</b> ${m.weak}</p>
+    </div>`;
+  };
+  const order = S.slate && S.slate.rules.captain ? ["single", "multi"] : ["multi", "single"], names = { multi: "Multi-game slates", single: "Single game" };
+  el.innerHTML = order.map((k) => `<div class="grp">${names[k]}</div>` + METHOD_INFO.filter((m) => m.kind === k).map(card).join("")).join("")
+    + `<div class="card" id="mi_custom"><div class="mhead"><h3>Custom</h3></div><p style="margin:8px 0 0">Your own numbers: a slider for bookmaker props and one each for Drop Coverage, Basketball Monster and RotoWire, set on the Build tab. No record, because it is whatever you make it.</p></div>`
+    + `<p class="small mute">Returns are on paper, in the real fields: ten teams a contest on multi-game slates, five in a single game. Each method is counted only from the date its rule was set, so no night it was chosen on is in its figures. Grey means under ${METHOD_THIN} contests: too few to say. Every method's settings can be changed under Adjust on the Build tab; these are its standard ones.</p>`;
+}
+async function loadMethods() {
+  if (S.methodRows && Date.now() - S.methodAt < 5 * 60 * 1000) { renderMethods(S.methodRows); return; }
+  renderMethods(S.methodRows || null);
+  try {
+    const spec = METHOD_INFO.map((m) => [m.mix, m.since, m.k, m.kind].join("@")).join(",");
+    const j = await api("/methods?m=" + encodeURIComponent(spec));
+    S.methodRows = j.rows || []; S.methodAt = Date.now();
+    renderMethods(S.methodRows);
+  } catch (e) { renderMethods(S.methodRows || []); const el = $("methodsbody"); if (el) el.insertAdjacentHTML("afterbegin", `<p class="small bad">This season's returns didn't load: ${e.message}</p>`); }
 }
 
 // ── results ─────────────────────────────────────────────────────────────
