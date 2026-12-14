@@ -1649,7 +1649,7 @@ const METHOD_INFO = [
   { id: "sgfav2", mix: "propscal_fav2", kind: "single", grp: "other", since: "2026-12-09", k: 10, tag: "favourite's star, ten teams differing by 2",
     what: "The favourite's star captain with the other five spots tighter: ten teams, two players apart. On Build this is Favourite's star with Differ by set to 2 and Teams to 10.",
     number: MI_BOOKS, rule: "Captain = the favourite's star, in every team", spread: "10 teams, differ by 2", built: "The $15 single game where ten a person can enter.",
-    weak: "Found as the best of twelve builds on 25 contests. Graded from 9 Dec only." },
+    weak: "Found as the best of twelve builds on 25 contests; the nights to 8 Dec are the ones it was found on, and its own test is from 9 Dec." },
   { id: "sgclose", mix: "sgclose", kind: "single", grp: "other", since: "2026-11-11", k: 5, tag: "half props, close games only",
     what: "Single game: half props, but only built when the game's spread is under 4.5. No build on other games.", number: MI_HALF, rule: "Close games only (spread under 4.5)", spread: MI_T5,
     built: "Close single games.", weak: "Fitted to 20 Oct-10 Nov. It skips most games, so its record is thin." },
@@ -1731,28 +1731,28 @@ const SPREAD_TAGS = { high3: "highest of the three", upside3: "even split + half
   // amendment 9: single game, the captain from the 6 highest projected
   propscal_c6: "props, calibrated; captain from the top 6", even_c6: "even split; captain from the top 6",
   // amendment 10: single game, the captain is the favourite's best player
-  propscal_fav: "props, calibrated; captain = the favourite's star", propscal_fav2: "props, calibrated; captain = the favourite's star; teams differ by 2 (found on the nights to 8 Dec; graded from 9 Dec)", even_fav: "even split; captain = the favourite's star",
+  propscal_fav: "props, calibrated; captain = the favourite's star", propscal_fav2: "props, calibrated; captain = the favourite's star; teams differ by 2 (found on the nights to 8 Dec, so those are hindsight; its test is from 9 Dec)", even_fav: "even split; captain = the favourite's star",
   // amendment 16 (4 Nov 2026): the stud stack
   studs: "stud stack: 2 of the 4 dearest from the top-total game when it's close (spread under 5.5 since 3 Dec 2026; 4.5 before); props, calibrated otherwise",
   studcore: "stud method: the stud stack + 3 of the slate's 5 best values in every team on stud nights (top-total game's spread under 5.5 since 3 Dec 2026; 4.5 before); props, calibrated otherwise",
   // amendment 16v (6 Nov 2026): the Raw props + 8/10 setup
   props8: "raw props, no player in more than 8 of 10 teams (the Raw props + 8/10 setup)",
   // amendment 32 (11 Nov 2026): the slate-size models, fitted to 20 Oct-10 Nov (hindsight there)
-  fit7: "7+ games model, first version (fitted to 20 Oct-10 Nov)", fit7b: "7+ games model, second version (fitted to 21 Oct-11 Nov, so those nights are hindsight; its test is from 13 Nov)", fit46: "4-6 games model, first version (retired 13 Nov)", fit46b: "4-6 games model, second version (fitted to 25 Oct-12 Nov; graded from 13 Nov)", fit23: "2-3 games model (fitted to 20 Oct-10 Nov)",
+  fit7: "7+ games model, first version (fitted to 20 Oct-10 Nov)", fit7b: "7+ games model, second version (fitted to 21 Oct-11 Nov, so those nights are hindsight; its test is from 13 Nov)", fit46: "4-6 games model, first version (retired 13 Nov)", fit46b: "4-6 games model, second version (fitted to 25 Oct-12 Nov, so its nights to 12 Nov are hindsight; its test is from 13 Nov)", fit23: "2-3 games model (fitted to 20 Oct-10 Nov)",
   fitsize: "slate-size model: the model for the slate's size (fitted to 20 Oct-10 Nov)",
   // amendment 43 (21 Nov 2026): the new band setup (F85), graded from 20 Nov, not built for play
-  bandsize: "new band setup: 2 / 3-6 / 7+ games, a model fitted to each (fitted to 20 Oct-19 Nov; its test is from 20 Nov)",
-  band7: "new 7+ model on 7+ game slates, props calibrated below 7 (fitted to 20 Oct-19 Nov; its test is from 20 Nov)",
+  bandsize: "new band setup: 2 / 3-6 / 7+ games, a model fitted to each (fitted to 20 Oct-19 Nov, so those nights are hindsight; its test is from 20 Nov)",
+  band7: "new 7+ model on 7+ game slates, props calibrated below 7 (fitted to 20 Oct-19 Nov, so those nights are hindsight; its test is from 20 Nov)",
   // amendment 34 (11 Nov 2026): single game, half props
   // amendment 60 (23 Nov 2026): half props with blowout games down, graded from 22 Nov
   halfbl: "half props, players in a 10+ spread game down 5% (the blowout rule was chosen on 1-21 Nov, so those nights are hindsight; its test is from 22 Nov)",
   // the live method's challengers, each one change to it (amendments 71, 82 and 125)
-  half4: "challenger: Half props, blowouts down with teams differing by 4 (graded from 24 Nov)",
-  halfnb: "challenger: Half props, blowouts down without the blowout cut (graded from 24 Nov)",
-  halfstar6: "challenger: Half props, blowouts down with no $13k+ player in more than 6 of the ten (graded from 7 Dec; read on top finishes and dead nights)",
+  half4: "challenger: Half props, blowouts down with teams differing by 4 (picked on the nights to 23 Nov, so those are hindsight; its test is from 24 Nov)",
+  halfnb: "challenger: Half props, blowouts down without the blowout cut (its side-by-side test is from 24 Nov; the nights before were added on 14 Dec)",
+  halfstar6: "challenger: Half props, blowouts down with no $13k+ player in more than 6 of the ten (found on the nights to 6 Dec, so those are hindsight; its test is from 7 Dec; read on top finishes and dead nights)",
   propsval5: "the grid recipe: the books in full, 10+ spread games down 5%, 3 of the five best values in every team, teams differing by 5 (found by the 8 Dec grid of 288 recipes on the slates to 20 Nov and read on those to 7 Dec, so its row to 7 Dec is hindsight; its test is from 8 Dec)",
-  half5: "challenger: Half props, blowouts down with teams differing by 5 (graded from 7 Dec; read on top finishes)",
-  halfvcap: "challenger: Half props, blowouts down with low-value players capped: under 80% value in at most 5 of the ten, 80-90% in at most 7 (graded from 7 Dec)",
+  half5: "challenger: Half props, blowouts down with teams differing by 5 (found on the nights to 6 Dec, so those are hindsight; its test is from 7 Dec; read on top finishes)",
+  halfvcap: "challenger: Half props, blowouts down with low-value players capped: under 80% value in at most 5 of the ten, 80-90% in at most 7 (found on the nights to 6 Dec, so those are hindsight; its test is from 7 Dec)",
   // amendment 106 (27 Nov 2026): the 3-4 game method, the season backfilled
   // amendment 109 (29 Nov 2026): the research build, a challenger
   paper1: "research build: props calibrated; 4+ from one NBA team on 4-6 game slates, 5+ from one game on 7+ (from the papers and three seasons of the field; no setting from this season's results; a challenger, read on the scoreboard)",
