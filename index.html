@@ -77,8 +77,16 @@ tr.lock td{background:var(--lock)!important;color:var(--ink)}tr.lock td.l b{colo
 .pripill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--ok);color:var(--ok);white-space:nowrap}
 .bsl{display:grid;grid-template-columns:1fr 48px;gap:2px 10px;align-items:center;margin:8px 0 0}.bsl label{grid-column:1/-1;font-weight:600;font-size:13.5px}.bsl output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 #methodsbody .card h3{margin:0;font-size:15px}#methodsbody .mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-#methodsbody .grp{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:6px 0 8px}
-#methodsbody table{margin-top:10px}#methodsbody th{position:static;cursor:default}#methodsbody tbody tr{cursor:default}#methodsbody td.few{color:var(--mute)}
+#methodsbody .kind{font-size:16px;font-weight:700;margin:14px 0 2px}#methodsbody .kind:first-of-type{margin-top:0}
+#methodsbody .grp{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:12px 0 6px}
+#methodsbody .mlist{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.mcard{border-bottom:1px solid var(--line)}.mcard:last-child{border-bottom:0}
+.mcard>summary{list-style:none;cursor:pointer;padding:11px 34px 11px 12px;position:relative;-webkit-tap-highlight-color:transparent}.mcard>summary::-webkit-details-marker{display:none}
+.mcard>summary::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.mcard[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}.mcard[open]>summary{background:var(--zebra)}
+.mcard .mt{display:block;min-width:0}.mcard .mt b{font-size:14.5px;overflow-wrap:anywhere}.mcard .msub{display:block;color:var(--mute);font-size:12.5px;margin-top:1px;overflow-wrap:anywhere}
+.mcard .mbody{padding:10px 12px 14px;border-top:1px solid var(--line)}
+#methodsbody table{margin-top:10px;width:100%}#methodsbody .mcard th,#methodsbody .mcard td{padding:8px 8px;white-space:nowrap}#methodsbody .mcard td.l,#methodsbody .mcard th.l{white-space:normal}#methodsbody th{position:static;cursor:default}#methodsbody tbody tr{cursor:default}#methodsbody td.few{color:var(--mute)}
 .pill{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid var(--line);font-size:12px;margin-right:4px}
 .lu{border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;font-size:13px}.lu b{font-size:13px}.lu.off{opacity:.45}
 .lobbyrow:active{background:var(--zebra)}
@@ -1210,7 +1218,7 @@ function renderEnterLine() {
 }
 new MutationObserver(() => { renderFresh(); renderEnterLine(); }).observe($("ages"), { childList: true, subtree: true, characterData: true });
 $("tovalue").onclick = () => { showTab("value"); $("mixcard").open = true; };
-$("tomethods").onclick = () => { const m = $("method").value; showTab("methods"); const el = document.getElementById("mi_" + m); if (el) el.scrollIntoView({ block: "start" }); };
+$("tomethods").onclick = () => { const m = $("method").value; showTab("methods"); const el = document.getElementById("mi_" + m); if (el) { el.open = true; el.scrollIntoView({ block: "start" }); } };
 function renderMethodLine() {
   renderPrimaryLine();
   const m = METHODS[$("method").value];
@@ -1524,48 +1532,158 @@ function renderRapid() {
 }
 
 // ── Methods tab (owner, 12 Dec 2026: "I feel like we need a method tab. It explains the specifics of the method, the
-// optimum slate size and an ROI underneath per slate size this season. It's purely informational") ──
-// One card for each method in the Build dropdown: what it does, its recipe, what it was built for, its paper return by
-// slate size counted only from the date its rule was set (`since`; never a night it was chosen on), and its weak point.
-// k = the teams the return is read at (ten multi-game, five single game). Under 20 contests a figure is greyed.
+// optimum slate size and an ROI underneath per slate size this season. It's purely informational"; 14 Dec 2026: "Every
+// built model that we are measuring should be in the glossary", "You click on a method, and it folds out with the
+// specific details of the build and the results", "for two game slates and single slates, we need MAIN and LATE to
+// differentiate. It's purely due to pool sizes and prize money") ──
+// One fold-out for every named build Measurement grades: what it does, its recipe, its paper return by slate size counted
+// only from the first night that was not used to choose it (`since`), with 2-game slates and single games split into
+// main (400+ entries) and late contests. k = the teams the return is read at (ten multi-game, five single game). Under
+// 20 contests a figure is greyed. A new graded build needs its entry here.
+const MI_HALF = "Half bookmaker props, half the three sources", MI_BLOW = "10+ spread games down 5%", MI_BOOKS = "Bookmaker props in full", MI_T10 = "10 teams, differ by 3", MI_T5 = "5 teams, differ by 3";
 const METHOD_INFO = [
-  { id: "halfbl", mix: "halfbl", kind: "multi", since: "2026-11-22", k: 10,
+  // multi-game, in the Build dropdown
+  { id: "halfbl", mix: "halfbl", kind: "multi", grp: "build", since: "2026-11-22", k: 10, tag: "half props, 10+ spread games down 5%",
     what: "Half the bookmakers' number and half the three sources scaled to it. Players in a game with a 10+ point spread are marked down 5%.",
-    number: "Half bookmaker props, half the three sources", rule: "10+ spread games down 5%", built: "Every multi-game slate size.",
+    number: MI_HALF, rule: MI_BLOW, built: "Every multi-game slate size.",
     weak: "The return is in the last half hour's numbers. Built 30+ minutes before the first tip it loses at $15." },
-  { id: "propscal", mix: "propscal", kind: "multi", since: "2026-10-24", k: 10,
+  { id: "propscal", mix: "propscal", kind: "multi", grp: "build", since: "2026-10-24", k: 10, tag: "the books in full, no rule",
     what: "The bookmakers' number in full where they price a player. The three sources, scaled to the books, for everyone else.",
-    number: "Bookmaker props in full", rule: "None", built: "Every multi-game slate size. The longest record of any method.",
+    number: MI_BOOKS, rule: "None", built: "Every multi-game slate size. The longest record of any method.",
     weak: "No rule of its own to lean on: it is only as good as the books' lines at the moment you build." },
-  { id: "fit23", mix: "fit23", kind: "multi", since: "2026-11-11", k: 10,
+  { id: "propsval5", mix: "propsval5", kind: "multi", grp: "build", since: "2026-12-08", k: 10, tag: "the books, best values, differ by 5",
+    what: "Bookmaker props in full, 10+ spread games down 5%, three of the five best values in every team, and teams five players apart.",
+    number: MI_BOOKS, rule: "3 of the five best values in every team; 10+ spread games down 5%", built: "Found on 9+ game slates.",
+    weak: "Found on 8 December, so it has almost no record yet." },
+  { id: "fit23", mix: "fit23", kind: "multi", grp: "build", since: "2026-11-11", k: 10, tag: "half props, built around the top game's dearest players",
     what: "Half props with $15k+ players marked up 8%, built around the top game: three of its four dearest players and three of the five best values in every team.",
     number: "Half bookmaker props, $15k+ players up 8%", rule: "3 of the top game's four dearest; 3 of the five best values; a $15k+ small forward; no $15k+ centre",
     built: "2 and 3 game slates. You have also run it on 4.", weak: "It cashes the least of any method. It is built to hit big or miss." },
-  { id: "propsval5", mix: "propsval5", kind: "multi", since: "2026-12-08", k: 10,
-    what: "Bookmaker props in full, 10+ spread games down 5%, three of the five best values in every team, and teams five players apart.",
-    number: "Bookmaker props in full", rule: "3 of the five best values in every team; 10+ spread games down 5%", built: "Found on 9+ game slates.",
-    weak: "Found on 8 December, so it has almost no record yet." },
-  { id: "sghalf", mix: "sghalf", kind: "single", since: "2026-11-11", k: 5,
+  // multi-game, the challengers to the primary: each one change to Half props, blowouts down
+  { id: "half4", mix: "half4", kind: "multi", grp: "chal", since: "2026-11-24", k: 10, tag: "the primary with teams differing by 4",
+    what: "Half props, blowouts down with the ten teams four players apart instead of three.", number: MI_HALF, rule: MI_BLOW, spread: "10 teams, differ by 4",
+    built: "A challenger to the primary: the shape the winning $2 accounts enter at ten teams.", weak: "Read on cashing and field beaten at about 50 nights, not on profit." },
+  { id: "half5", mix: "half5", kind: "multi", grp: "chal", since: "2026-12-07", k: 10, tag: "the primary with teams differing by 5",
+    what: "Half props, blowouts down with the ten teams five players apart.", number: MI_HALF, rule: MI_BLOW, spread: "10 teams, differ by 5",
+    built: "A challenger to the primary: wider tens had more top finishes on paper.", weak: "Wider tens cashed less often." },
+  { id: "halfnb", mix: "halfnb", kind: "multi", grp: "chal", since: "2026-11-24", k: 10, tag: "the primary without the blowout cut",
+    what: "Half props with no markdown for 10+ spread games: the primary with its one special rule switched off.", number: MI_HALF, rule: "None", spread: MI_T10,
+    built: "The side-by-side test of the blowout cut.", weak: "The cut has no accuracy support, so the two may never separate." },
+  { id: "halfstar6", mix: "halfstar6", kind: "multi", grp: "chal", since: "2026-12-07", k: 10, tag: "the primary, no $13k+ player in more than 6 teams",
+    what: "Half props, blowouts down, with no player priced $13k+ in more than six of the ten teams.", number: MI_HALF, rule: MI_BLOW + "; no $13k+ player in more than 6 of the ten", spread: MI_T10,
+    built: "A challenger to the primary: fewer nights where one star sinks all ten.", weak: "Fewer dead nights on paper, but not more top finishes." },
+  { id: "halfvcap", mix: "halfvcap", kind: "multi", grp: "chal", since: "2026-12-07", k: 10, tag: "the primary with low-value players capped",
+    what: "Half props, blowouts down, with poor-value players limited: under 80% value in at most five of the ten teams, 80 to 90% in at most seven.", number: MI_HALF,
+    rule: MI_BLOW + "; under 80% value in at most 5 teams, 80-90% in at most 7", spread: MI_T10, built: "A challenger to the primary.", weak: "Untested beyond the nights it was found on." },
+  // multi-game, the slate-size models
+  { id: "fit", mix: "fitsize", kind: "multi", grp: "size", since: "2026-11-13", k: 10, tag: "fit23 on 2-3 games, fit46b on 4-6, fit7b on 7+",
+    what: "Whichever fitted model matches the slate's size: the 2-3 games model, the 4-6 games model or the 7+ games model.", number: "The model's own", rule: "The model's own", spread: "The model's own",
+    built: "The only build you ran from 17 Nov until the primaries were set.", weak: "Each model was fitted on October and early November. Chosen on fitted profit, they lost once played." },
+  { id: "fit46b", mix: "fit46b", kind: "multi", grp: "size", since: "2026-11-13", k: 10, tag: "4-6 games model",
+    what: "Half props, cheap centres up 8% and cheap power forwards down 7%, one of the top game's four dearest when that game is close, and four players from one game.",
+    number: "Half bookmaker props; centres under $8k up 8%, power forwards under $8k down 7%", rule: "1 of the top game's four dearest when its spread is under 4.5; 4 from one game",
+    spread: "10 teams, differ by 3, no player in more than 8", built: "4 to 6 game slates.", weak: "Its fitted profit was mostly one night (12 Nov)." },
+  { id: "fit7b", mix: "fit7b", kind: "multi", grp: "size", since: "2026-11-13", k: 10, tag: "7+ games model, second version",
+    what: "The books' number pushed past the sources by half the gap between them, plus half the three sources' own spread; cheap centres up, cheap power forwards down, $15k+ players down 4%.",
+    number: "Bookmaker props pushed half the gap past the sources, plus half the sources' high-low gap", rule: "Centres under $8k up 8%, power forwards under $8k down 7%; $15k+ down 4%",
+    spread: "10 teams, differ by 3, no player in more than 6, at most 3 from one NBA team", built: "7+ game slates.", weak: "It lost on all six 9+ game slates after it was fitted. Its fitted profit was two October nights." },
+  { id: "fit7", mix: "fit7", kind: "multi", grp: "size", since: "2026-11-11", k: 10, tag: "7+ games model, first version",
+    what: "Bookmaker props in full with good-value players up 5%, cheap centres up and cheap power forwards down, and a $15k+ small forward in every team.",
+    number: "Bookmaker props in full; value 100%+ up 5%; centres under $8k up 8%, power forwards under $8k down 7%", rule: "A $15k+ small forward in every team",
+    spread: "10 teams, differ by 2, at most 3 from one NBA team", built: "7+ game slates. Replaced by the second version on 14 Nov.", weak: "Fitted to 20 Oct-10 Nov." },
+  { id: "bandsize", mix: "bandsize", kind: "multi", grp: "size", since: "2026-11-20", k: 10, tag: "a model each for 2 / 3-6 / 7+ games",
+    what: "A second set of fitted models on different slate sizes: 2 games, 3 to 6 games and 7+ games.",
+    number: "2 games: the books pushed past the sources, 10+ spread games down 5%. 3-6: three quarters props. 7+: the books pushed, power forwards and centres up 4%",
+    rule: "2 games: no $15k+ centre. 3-6: the two best values left out, 5 from one game. 7+: cheap centres up, cheap power forwards down", spread: "10 teams, differ by 3 (2 on 3-6 games)",
+    built: "Measurement only. Never built for play.", weak: "Fitted to 20 Oct-19 Nov." },
+  { id: "band7", mix: "band7", kind: "multi", grp: "size", since: "2026-11-20", k: 10, tag: "the band 7+ model on 7+ games, Props calibrated below",
+    what: "The band setup's 7+ games model on 7+ game slates, and Props calibrated on anything smaller.", number: "7+ games: the books pushed past the sources, power forwards and centres up 4%. Below 7: bookmaker props in full",
+    rule: "7+ games: centres under $8k up 8%, power forwards under $8k down 7%", spread: MI_T10, built: "Measurement only.", weak: "Chosen after its results were seen." },
+  // multi-game, other builds
+  { id: "propsstar", mix: "propsstar", kind: "multi", grp: "other", since: "2026-11-26", k: 10, tag: "Props calibrated + star cover",
+    what: "Props calibrated, with each position's two best players by the number in at least two of the ten teams.", number: MI_BOOKS, rule: "Star cover: each position's two best in 2+ of the ten", spread: MI_T10,
+    built: "The 3-4 game primary from 27 Nov to 4 Dec.", weak: "Chosen on the 3-4 game slates it was first judged on. Level with Props calibrated since." },
+  { id: "stud", mix: "studcore", kind: "multi", grp: "other", since: "2026-11-04", k: 10, tag: "stud method: the stud stack + the value core on stud nights",
+    what: "On a stud night (the slate's highest-total game is also close) every team holds two of that game's four dearest players and three of the slate's five best values. Other nights it is Props calibrated.",
+    number: MI_BOOKS, rule: "Stud nights only: 2 of the top game's four dearest and 3 of the five best values in every team", spread: MI_T10,
+    built: "Nights when the top-total game's spread is under 5.5 (4.5 before 3 Dec).", weak: "Its season lead is one contest (22 Oct)." },
+  { id: "studs", mix: "studs", kind: "multi", grp: "other", since: "2026-11-04", k: 10, tag: "the stud stack alone",
+    what: "The stud method without the value core: on a stud night two of the top game's four dearest in every team, otherwise Props calibrated.", number: MI_BOOKS,
+    rule: "Stud nights only: 2 of the top game's four dearest in every team", spread: MI_T10, built: "Measurement only: the stud stack on its own.", weak: "As the stud method." },
+  { id: "raw8", mix: "props8", kind: "multi", grp: "other", since: "2026-11-06", k: 10, tag: "raw props, no player in more than 8 of 10",
+    what: "Raw bookmaker props (the even split for anyone the books haven't priced), with no player in more than eight of the ten teams.", number: "Bookmaker props, raw", rule: "None",
+    spread: "10 teams, differ by 3, no player in more than 8", built: "Your 6 Nov setup.", weak: "Its lead is one contest (22 Oct)." },
+  { id: "midtier", mix: "midtier", kind: "multi", grp: "other", since: "2026-10-20", k: 10, tag: "Midtier madness: one under $8k, eight $8k-$14k",
+    what: "Half props, blowouts down's number with a price rule: exactly one player under $8k and the other eight between $8k and $14k. A team the rule can't hold isn't built.", number: MI_HALF,
+    rule: MI_BLOW + "; one player under $8k, eight $8k-$14k", spread: MI_T10, built: "Your build of 1 Dec. No setting came from a result, so the whole season counts.", weak: "Clearly behind the primary on every measure over the season." },
+  { id: "studsduds", mix: "studsduds", kind: "multi", grp: "other", since: "2026-12-01", k: 10, tag: "Studs and Duds: every player $15k+ or $8k and under",
+    what: "Half props, blowouts down's number with a price rule: every player either $15k+ or $8k and under. A team the rule can't hold isn't built.", number: MI_HALF,
+    rule: MI_BLOW + "; every player $15k+ or $8k and under", spread: MI_T10, built: "Your build of 1 Dec. The $15k line was picked after grading three lines.", weak: "Clearly behind the primary. The rule costs 12 to 58 projected points a team." },
+  { id: "paper1", mix: "paper1", kind: "multi", grp: "other", since: "2026-10-20", k: 10, tag: "the research build: stacks from the papers",
+    what: "Props calibrated with the stacking the research papers recommend: four from one NBA team on 4-6 game slates, five from one game on 7+. No stack on 2-3 games.", number: MI_BOOKS,
+    rule: "4-6 games: 4+ from one NBA team. 7+ games: 5+ from one game", spread: MI_T10, built: "A challenger. No setting came from this season, so the whole season counts.", weak: "Behind Props calibrated without the stacks in every bracket." },
+  // multi-game, the numbers on their own
+  { id: "m_props", mix: "props", kind: "multi", grp: "num", since: "2026-10-24", k: 10, tag: "raw bookmaker props", what: "Bookmaker props where the books price a player, the even split of the three sources for everyone else, with no scaling between the two.", number: "Bookmaker props, raw", rule: "None", spread: MI_T10 },
+  { id: "m_props50", mix: "props50", kind: "multi", grp: "num", since: "2026-10-24", k: 10, tag: "half props, half even split", what: "Half bookmaker props and half the even split of the three sources. Half props, blowouts down without the scaling or the blowout cut.", number: "Half bookmaker props, half the even split", rule: "None", spread: MI_T10 },
+  { id: "m_even", mix: "33/33/33", kind: "multi", grp: "num", since: "2026-10-20", k: 10, tag: "the three sources, a third each", what: "Drop Coverage, Basketball Monster and RotoWire, a third each. No bookmaker props.", number: "The three sources, even", rule: "None", spread: MI_T10 },
+  { id: "m_dc", mix: "100/0/0", kind: "multi", grp: "num", since: "2026-10-20", k: 10, tag: "Drop Coverage alone", what: "Drop Coverage's projection by itself.", number: "Drop Coverage only", rule: "None", spread: MI_T10 },
+  { id: "m_bm", mix: "0/100/0", kind: "multi", grp: "num", since: "2026-10-20", k: 10, tag: "Basketball Monster alone", what: "Basketball Monster's projection by itself.", number: "Basketball Monster only", rule: "None", spread: MI_T10 },
+  { id: "m_rw", mix: "0/0/100", kind: "multi", grp: "num", since: "2026-10-20", k: 10, tag: "RotoWire alone", what: "RotoWire's projection by itself.", number: "RotoWire only", rule: "None", spread: MI_T10 },
+  { id: "m_fitted", mix: "fitted", kind: "multi", grp: "num", since: "2026-10-20", k: 10, tag: "the most accurate blend on earlier slates", what: "The blend of the three sources that was most accurate on that slate size's earlier slates. It is picked before each slate, so every night is a fair test.", number: "The most accurate source blend so far", rule: "None", spread: MI_T10 },
+  { id: "m_high3", mix: "high3", kind: "multi", grp: "num", since: "2026-10-24", k: 10, tag: "highest of the three sources", what: "For each player, the highest of the three sources' numbers.", number: "Highest of the three", rule: "None", spread: MI_T10 },
+  { id: "m_upside3", mix: "upside3", kind: "multi", grp: "num", since: "2026-10-24", k: 10, tag: "even split + half the sources' gap", what: "The even split plus half the gap between the highest and lowest source: players the sources disagree on are marked up.", number: "Even split + half the high-low gap", rule: "None", spread: MI_T10 },
+  { id: "m_median3", mix: "median3", kind: "multi", grp: "num", since: "2026-10-24", k: 10, tag: "middle of the three sources", what: "For each player, the middle of the three sources' numbers.", number: "Middle of the three", rule: "None", spread: MI_T10 },
+  { id: "m_low3", mix: "low3", kind: "multi", grp: "num", since: "2026-10-24", k: 10, tag: "lowest of the three sources", what: "For each player, the lowest of the three sources' numbers.", number: "Lowest of the three", rule: "None", spread: MI_T10 },
+  // single game, in the Build dropdown
+  { id: "sghalf", mix: "sghalf", kind: "single", grp: "build", since: "2026-11-11", k: 5, tag: "half props, any captain",
     what: "Half the bookmakers' number, half the three sources. The cruncher picks whichever captain projects best for his price.",
-    number: "Half bookmaker props, half the three sources", rule: "None: any player can captain", built: "Any single game.",
-    weak: "Its good early record was on the games it was fitted to." },
-  { id: "sgfav", mix: "propscal_fav", kind: "single", since: "2026-10-28", k: 5,
+    number: MI_HALF, rule: "None: any player can captain", built: "Any single game.", weak: "Its good early record was on the games it was fitted to." },
+  { id: "sgfav", mix: "propscal_fav", kind: "single", grp: "build", since: "2026-10-28", k: 5, tag: "the books in full; captain = the favourite's star",
     what: "Bookmaker props in full. The captain in every team is the favourite's highest-projected player.",
-    number: "Bookmaker props in full", rule: "Captain = the favourite's star, in every team", built: "A single game with a clear favourite. It won't build on a pick'em.",
+    number: MI_BOOKS, rule: "Captain = the favourite's star, in every team", built: "A single game with a clear favourite. It won't build on a pick'em.",
     weak: "Every team rides one captain. When he misses, they all miss." },
-  { id: "sgc6", mix: "propscal_c6", kind: "single", since: "2026-10-28", k: 5,
+  { id: "sgc6", mix: "propscal_c6", kind: "single", grp: "build", since: "2026-10-28", k: 5, tag: "the books in full; captain from the top six",
     what: "Bookmaker props in full. The captain must be one of the six highest-projected players, so no bench captain.",
-    number: "Bookmaker props in full", rule: "Captain from the six highest projected", built: "Any single game.",
-    weak: "Its captain rule rarely changes the teams much from Props calibrated's." },
+    number: MI_BOOKS, rule: "Captain from the six highest projected", built: "Any single game.", weak: "Its captain rule rarely changes the teams much from Props calibrated's." },
+  // single game, other builds
+  { id: "sgfav2", mix: "propscal_fav2", kind: "single", grp: "other", since: "2026-12-09", k: 10, tag: "favourite's star, ten teams differing by 2",
+    what: "The favourite's star captain with the other five spots tighter: ten teams, two players apart. On Build this is Favourite's star with Differ by set to 2 and Teams to 10.",
+    number: MI_BOOKS, rule: "Captain = the favourite's star, in every team", spread: "10 teams, differ by 2", built: "The $15 single game where ten a person can enter.",
+    weak: "Found as the best of twelve builds on 25 contests. Graded from 9 Dec only." },
+  { id: "sgclose", mix: "sgclose", kind: "single", grp: "other", since: "2026-11-11", k: 5, tag: "half props, close games only",
+    what: "Single game: half props, but only built when the game's spread is under 4.5. No build on other games.", number: MI_HALF, rule: "Close games only (spread under 4.5)", spread: MI_T5,
+    built: "Close single games.", weak: "Fitted to 20 Oct-10 Nov. It skips most games, so its record is thin." },
+  { id: "s_propscal", mix: "propscal", kind: "single", grp: "other", since: "2026-10-24", k: 5, tag: "the books in full, any captain", what: "Bookmaker props in full with the captain left to the cruncher.", number: MI_BOOKS, rule: "None: any player can captain", spread: MI_T5 },
+  { id: "s_evenfav", mix: "even_fav", kind: "single", grp: "other", since: "2026-10-28", k: 5, tag: "even split; captain = the favourite's star", what: "The even split of the three sources, with the favourite's highest-projected player as captain in every team.", number: "The three sources, even", rule: "Captain = the favourite's star, in every team", spread: MI_T5 },
+  { id: "s_evenc6", mix: "even_c6", kind: "single", grp: "other", since: "2026-10-28", k: 5, tag: "even split; captain from the top six", what: "The even split of the three sources, with the captain one of the six highest projected.", number: "The three sources, even", rule: "Captain from the six highest projected", spread: MI_T5 },
+  // single game, the numbers on their own
+  { id: "s_props", mix: "props", kind: "single", grp: "num", since: "2026-10-24", k: 5, tag: "raw bookmaker props", what: "Bookmaker props where priced, the even split for everyone else, any captain.", number: "Bookmaker props, raw", rule: "None", spread: MI_T5 },
+  { id: "s_props50", mix: "props50", kind: "single", grp: "num", since: "2026-10-24", k: 5, tag: "half props, half even split", what: "Half bookmaker props and half the even split, any captain.", number: "Half bookmaker props, half the even split", rule: "None", spread: MI_T5 },
+  { id: "s_even", mix: "33/33/33", kind: "single", grp: "num", since: "2026-10-20", k: 5, tag: "the three sources, a third each", what: "Drop Coverage, Basketball Monster and RotoWire, a third each, any captain.", number: "The three sources, even", rule: "None", spread: MI_T5 },
+  { id: "s_dc", mix: "100/0/0", kind: "single", grp: "num", since: "2026-10-20", k: 5, tag: "Drop Coverage alone", what: "Drop Coverage's projection by itself.", number: "Drop Coverage only", rule: "None", spread: MI_T5 },
+  { id: "s_bm", mix: "0/100/0", kind: "single", grp: "num", since: "2026-10-20", k: 5, tag: "Basketball Monster alone", what: "Basketball Monster's projection by itself.", number: "Basketball Monster only", rule: "None", spread: MI_T5 },
+  { id: "s_rw", mix: "0/0/100", kind: "single", grp: "num", since: "2026-10-20", k: 5, tag: "RotoWire alone", what: "RotoWire's projection by itself.", number: "RotoWire only", rule: "None", spread: MI_T5 },
+  { id: "s_fitted", mix: "fitted", kind: "single", grp: "num", since: "2026-10-20", k: 5, tag: "the most accurate blend on earlier slates", what: "The blend of the three sources that was most accurate on earlier single games, picked before each one.", number: "The most accurate source blend so far", rule: "None", spread: MI_T5 },
+  { id: "s_high3", mix: "high3", kind: "single", grp: "num", since: "2026-10-24", k: 5, tag: "highest of the three sources", what: "For each player, the highest of the three sources' numbers.", number: "Highest of the three", rule: "None", spread: MI_T5 },
+  { id: "s_upside3", mix: "upside3", kind: "single", grp: "num", since: "2026-10-24", k: 5, tag: "even split + half the sources' gap", what: "The even split plus half the gap between the highest and lowest source.", number: "Even split + half the high-low gap", rule: "None", spread: MI_T5 },
+  { id: "s_median3", mix: "median3", kind: "single", grp: "num", since: "2026-10-24", k: 5, tag: "middle of the three sources", what: "For each player, the middle of the three sources' numbers.", number: "Middle of the three", rule: "None", spread: MI_T5 },
+  { id: "s_low3", mix: "low3", kind: "single", grp: "num", since: "2026-10-24", k: 5, tag: "lowest of the three sources", what: "For each player, the lowest of the three sources' numbers.", number: "Lowest of the three", rule: "None", spread: MI_T5 },
 ];
-const METHOD_SIZES = { multi: [["2", "2 games"], ["3-4", "3-4 games"], ["5-8", "5-8 games"], ["9+", "9+ games"]], single: [["single", "Single game"]] };
+const METHOD_GROUPS = [["build", "In the Build list"], ["chal", "Challengers to the primary"], ["size", "Slate-size models"], ["other", "Other builds"], ["num", "The numbers on their own"]];
+// 2-game slates and single games are two contests each (owner, 14 Dec 2026): the day's main slate (400+ entries, the
+// big prize pool) and the late or side contest (about 150-250 entries). `dfs-methods` splits them on the contest's entries.
+const METHOD_SIZES = { multi: [["2-main", "2 games, main"], ["2-late", "2 games, late"], ["3-4", "3-4 games"], ["5-8", "5-8 games"], ["9+", "9+ games"]],
+                       single: [["single-main", "Single game, main"], ["single-late", "Single game, late"]] };
 const METHOD_THIN = 20;      // contests at a slate size before a figure is more than a hint
+function methodName(m) { return METHODS[m.id] && !/^[ms]_/.test(m.id) ? METHODS[m.id].name.replace(/^Single game: /, "").replace(/^./, (c) => c.toUpperCase()) : m.name || ""; }
 function methodSpread(m) {
+  if (m.spread) return m.spread;
   const c = FIT_METHOD[m.id] ? FIT[FIT_METHOD[m.id]] : null;
   return `${m.k} teams, differ by ${c ? c.d : 3}${c && c.cap ? `, no player in more than ${c.cap}` : ""}${c && c.mpt ? `, at most ${c.mpt} from one NBA team` : ""}`;
 }
 function renderMethods(rows) {
   const el = $("methodsbody"); if (!el) return;
+  const open = new Set([...el.querySelectorAll("details[open]")].map((d) => d.id));      // a refresh keeps what was folded out
   const by = new Map((rows || []).map((r) => [`${r.mix}|${r.fee}|${r.size}`, r]));
   const day = (d) => new Date(d + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" });
   const roi = (r) => (r && r.cost > 0 ? r.won / r.cost - 1 : null);
@@ -1576,18 +1694,23 @@ function renderMethods(rows) {
       const a = by.get(`${m.mix}|15|${sz}`), b = by.get(`${m.mix}|2|${sz}`), n = Math.max(a ? a.contests : 0, b ? b.contests : 0);
       return `<tr><td class="l">${label}</td>${cell(a)}${cell(b)}<td class="${n < METHOD_THIN ? "few" : ""}">${n || "none yet"}</td></tr>`;
     }).join("");
-    return `<div class="card" id="mi_${m.id}">
-      <div class="mhead"><h3>${METHODS[m.id].name}</h3>${prim.has(m.id) ? `<span class="pripill">Primary</span>` : ""}</div>
-      <p style="margin:8px 0 0">${m.what}</p>
-      <dl class="recipe small"><dt>Number</dt><dd>${m.number}</dd><dt>Special rule</dt><dd>${m.rule}</dd><dt>Spread</dt><dd>${methodSpread(m)}</dd><dt>Built for</dt><dd>${m.built}</dd></dl>
+    const name = methodName(m) || m.mix, shown = /^[ms]_/.test(m.id) || !METHODS[m.id] ? `<b>${m.mix}</b>` : `<b>${name}</b>`;
+    return `<details class="mcard" id="mi_${m.id}"${open.has("mi_" + m.id) ? " open" : ""}>
+      <summary><span class="mt">${shown}${prim.has(m.id) ? ` <span class="pripill">Primary</span>` : ""}<span class="msub">${m.tag}${shown.includes(m.mix) ? "" : ` · ${m.mix}`}</span></span></summary>
+      <div class="mbody">
+      <p style="margin:0">${m.what}</p>
+      <dl class="recipe small"><dt>Number</dt><dd>${m.number}</dd><dt>Special rule</dt><dd>${m.rule}</dd><dt>Spread</dt><dd>${methodSpread(m)}</dd>${m.built ? `<dt>Built for</dt><dd>${m.built}</dd>` : ""}</dl>
       <div class="tablewrap" style="max-height:none;margin-top:10px"><table style="margin:0"><thead><tr><th class="l">Since ${day(m.since)}</th><th>$15</th><th>$2 Mini</th><th>Contests</th></tr></thead><tbody>${body}</tbody></table></div>
-      <p class="small" style="margin:10px 0 0"><b>Weak point:</b> ${m.weak}</p>
-    </div>`;
+      ${m.weak ? `<p class="small" style="margin:10px 0 0"><b>Weak point:</b> ${m.weak}</p>` : ""}
+      </div></details>`;
   };
   const order = S.slate && S.slate.rules.captain ? ["single", "multi"] : ["multi", "single"], names = { multi: "Multi-game slates", single: "Single game" };
-  el.innerHTML = order.map((k) => `<div class="grp">${names[k]}</div>` + METHOD_INFO.filter((m) => m.kind === k).map(card).join("")).join("")
-    + `<div class="card" id="mi_custom"><div class="mhead"><h3>Custom</h3></div><p style="margin:8px 0 0">Your own numbers: a slider for bookmaker props and one each for Drop Coverage, Basketball Monster and RotoWire, set on the Build tab. No record, because it is whatever you make it.</p></div>`
-    + `<p class="small mute">Returns are on paper, in the real fields: ten teams a contest on multi-game slates, five in a single game. Each method is counted only from the date its rule was set, so no night it was chosen on is in its figures. Grey means under ${METHOD_THIN} contests: too few to say. Every method's settings can be changed under Adjust on the Build tab; these are its standard ones.</p>`;
+  el.innerHTML = `<p class="small mute" style="margin:0 0 10px">Tap a method to fold out its build and its results.</p>`
+    + order.map((k) => `<div class="kind">${names[k]}</div>` + METHOD_GROUPS.map(([g, label]) => {
+        const ms = METHOD_INFO.filter((m) => m.kind === k && m.grp === g);
+        return ms.length ? `<div class="grp">${label}</div><div class="mlist">${ms.map(card).join("")}${g === "build" && k === order[0] ? `<details class="mcard" id="mi_custom"${open.has("mi_custom") ? " open" : ""}><summary><span class="mt"><b>Custom</b><span class="msub">your own numbers, set with the sliders on Build</span></span></summary><div class="mbody"><p style="margin:0">Your own numbers: a slider for bookmaker props and one each for Drop Coverage, Basketball Monster and RotoWire, set on the Build tab. No record, because it is whatever you make it.</p></div></details>` : ""}</div>` : "";
+      }).join("")).join("")
+    + `<p class="small mute">Returns are on paper, in the real fields, at the number of teams shown. Each method is counted only from the first night that was not used to choose it, so no night it was picked on is in its figures. <b>Main</b> is the day's main contest (400 or more entries); <b>late</b> is the smaller late or side contest, where the pool and the prize money are a different game. Grey means under ${METHOD_THIN} contests: too few to say. The 66 slider blends are on the Measurement board. Methods in the Build list can be adjusted under Adjust on the Build tab; these are their standard settings.</p>`;
 }
 async function loadMethods() {
   if (S.methodRows && Date.now() - S.methodAt < 5 * 60 * 1000) { renderMethods(S.methodRows); return; }
