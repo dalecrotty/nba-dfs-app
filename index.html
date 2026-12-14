@@ -1581,10 +1581,10 @@ const METHOD_INFO = [
   { id: "propsstar", mix: "propsstar", kind: "multi", grp: "other", since: "2026-11-26", k: 10, tag: "Props calibrated + star cover",
     what: "Props calibrated, with each position's two best players by the number in at least two of the ten teams.", number: MI_BOOKS, rule: "Star cover: each position's two best in 2+ of the ten", spread: MI_T10,
     built: "The 3-4 game primary from 27 Nov to 4 Dec.", weak: "Chosen on the 3-4 game slates it was first judged on. Level with Props calibrated since." },
-  { id: "stud", mix: "studcore", kind: "multi", grp: "other", since: "2026-11-04", k: 10, tag: "stud method: the stud stack + the value core on stud nights",
-    what: "On a stud night (the slate's highest-total game is also close) every team holds two of that game's four dearest players and three of the slate's five best values. Other nights it is Props calibrated.",
+  { id: "stud", mix: "studcore", kind: "multi", grp: "other", since: "2026-11-04", k: 10, tag: "stud method, graded on stud nights only",
+    what: "On a stud night (the slate's highest-total game is also close) every team holds two of that game's four dearest players and three of the slate's five best values. Graded on stud nights only (owner, 14 Dec): on other nights it would be Props calibrated, so its record is the stud nights' record.",
     number: MI_BOOKS, rule: "Stud nights only: 2 of the top game's four dearest and 3 of the five best values in every team", spread: MI_T10,
-    built: "Nights when the top-total game's spread is under 5.5 (4.5 before 3 Dec).", weak: "Its season lead is one contest (22 Oct)." },
+    built: "Nights when the top-total game's spread is under 5.5 (4.5 before 3 Dec).", weak: "On stud nights since its rule was set (4 Nov): in profit on 3 of 19 $15 contests against 7 for Half props, blowouts down; its lead since 22 Nov is one contest." },
   { id: "studs", mix: "studs", kind: "multi", grp: "other", since: "2026-11-04", k: 10, tag: "the stud stack alone",
     what: "The stud method without the value core: on a stud night two of the top game's four dearest in every team, otherwise Props calibrated.", number: MI_BOOKS,
     rule: "Stud nights only: 2 of the top game's four dearest in every team", spread: MI_T10, built: "Measurement only: the stud stack on its own.", weak: "As the stud method." },
@@ -1712,7 +1712,7 @@ const SPREAD_TAGS = { high3: "highest of the three", upside3: "even split + half
   propscal_fav: "props, calibrated; captain = the favourite's star", propscal_fav2: "props, calibrated; captain = the favourite's star; teams differ by 2 (found on the nights to 8 Dec, so those are hindsight; its test is from 9 Dec)", even_fav: "even split; captain = the favourite's star",
   // amendment 16 (4 Nov 2026): the stud stack
   studs: "stud stack: 2 of the 4 dearest from the top-total game when it's close (spread under 5.5 since 3 Dec 2026; 4.5 before); props, calibrated otherwise",
-  studcore: "stud method: the stud stack + 3 of the slate's 5 best values in every team on stud nights (top-total game's spread under 5.5 since 3 Dec 2026; 4.5 before); props, calibrated otherwise",
+  studcore: "stud method: the stud stack + 3 of the slate's 5 best values in every team on stud nights (top-total game's spread under 5.5 since 3 Dec 2026; 4.5 before); graded on stud nights only since 14 Dec 2026 (its other nights were Props calibrated and are retired)",
   // amendment 16v (6 Nov 2026): the Raw props + 8/10 setup
   props8: "raw props, no player in more than 8 of 10 teams (the Raw props + 8/10 setup)",
   // amendment 32 (11 Nov 2026): the slate-size models, fitted to 20 Oct-10 Nov (hindsight there)
