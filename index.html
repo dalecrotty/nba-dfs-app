@@ -1581,9 +1581,10 @@ const METHOD_INFO = [
   { id: "midtier", mix: "midtier", kind: "multi", grp: "other", since: "2026-10-20", k: 10, tag: "Midtier madness: one under $8k, eight $8k-$14k",
     what: "Half props, blowouts down's number with a price rule: exactly one player under $8k and the other eight between $8k and $14k. A team the rule can't hold isn't built.", number: MI_HALF,
     rule: MI_BLOW + "; one player under $8k, eight $8k-$14k", spread: MI_T10, built: "Your build of 1 Dec. No setting came from a result, so the whole season counts.", weak: "Clearly behind the primary on every measure over the season." },
-  { id: "studsduds", mix: "studsduds", kind: "multi", grp: "other", since: "2026-12-01", k: 10, tag: "Studs and Duds: every player $15k+ or $8k and under",
-    what: "Half props, blowouts down's number with a price rule: every player either $15k+ or $8k and under. A team the rule can't hold isn't built.", number: MI_HALF,
-    rule: MI_BLOW + "; every player $15k+ or $8k and under", spread: MI_T10, built: "Your build of 1 Dec. The $15k line was picked after grading three lines.", weak: "Clearly behind the primary. The rule costs 12 to 58 projected points a team." },
+  { id: "studsduds", mix: "studsduds", kind: "multi", grp: "other", since: "2026-12-15", k: 10, tag: "Studs and Duds: 3 studs $15k+, 4 duds $7k or under, 2 floaters",
+    what: "Every team holds at least three players priced $15k+ and at least four at $7,000 or under; the other two spots can be any price. Rebuilt on 14 Dec from the first version (every player $15k+ or $8k and under), which returned $0.57 a dollar at $15.",
+    number: MI_HALF, rule: MI_BLOW + "; 3+ players $15k+ and 4+ at $7k or under in every team", spread: MI_T10,
+    built: "Your stars-and-scrubs idea, with the stud line at $15k so it builds on 2-game slates.", weak: "Graded over the season on 14 Dec, so the nights before 15 Dec are hindsight for the $15k line; its own record starts on the 15 Dec slate." },
   { id: "paper1", mix: "paper1", kind: "multi", grp: "other", since: "2026-10-20", k: 10, tag: "the research build: stacks from the papers",
     what: "Props calibrated with the stacking the research papers recommend: four from one NBA team on 4-6 game slates, five from one game on 7+. No stack on 2-3 games.", number: MI_BOOKS,
     rule: "4-6 games: 4+ from one NBA team. 7+ games: 5+ from one game", spread: MI_T10, built: "A challenger. No setting came from this season, so the whole season counts.", weak: "Behind Props calibrated without the stacks in every bracket." },
@@ -1721,7 +1722,7 @@ const SPREAD_TAGS = { high3: "highest of the three", upside3: "even split + half
   // amendment 106 (27 Nov 2026): the 3-4 game method, the season backfilled
   // amendment 109 (29 Nov 2026): the research build, a challenger
   paper1: "research build: props calibrated; 4+ from one NBA team on 4-6 game slates, 5+ from one game on 7+ (from the papers and three seasons of the field; no setting from this season's results; a challenger, read on the scoreboard)",
-  studsduds: "Studs and Duds: every player $15k+ or $8k and under (on Half props, blowouts down's number; a team the rule cannot hold is not built; the owner chose the $15k line on 2 Dec after the $15k, $16k and $17k lines were graded (the other two are off the board), so its season to 30 Nov is hindsight for the line and its test is from 1 Dec; behind the plain build on the season: F121)",
+  studsduds: "Studs and Duds, rebuilt 14 Dec: 3+ players $15k+ and 4+ at $7k or under in every team, two floaters, on Half props, blowouts down's number (graded over the season on 14 Dec, so its nights to 14 Dec are hindsight; its test is from 15 Dec; the first version is retired)",
   midtier: "Midtier madness: one player under $8k, eight $8k-$14k (on Half props, blowouts down's number; owner's build, 1 Dec; the season backfilled; behind Half props, blowouts down on the season: F121)",
   propsstar: "props calibrated + star cover: each position's two best in 2+ of the ten teams (the 3-4 game primary 27 Nov-4 Dec; chosen on this season's 3-4 game slates to 25 Nov, so those are hindsight; its test is from 26 Nov)",
   sghalf: "single game: half props, half the calibrated sources (fitted to 20 Oct-10 Nov)",
