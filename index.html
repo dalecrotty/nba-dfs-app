@@ -578,6 +578,8 @@ async function loadSlate(quiet, stay) {
       if ((br === "multi2f" || br === "multi34s") && !store.get(br + "_primary_v2")) { store.set(br + "_primary_v2", "1"); saved = null; }
       // 3-4 games moved to the one method on 7 Dec 2026: once more for a phone that remembered Props calibrated there
       if (br === "multi34s" && !store.get("multi34s_primary_v3")) { store.set("multi34s_primary_v3", "1"); saved = null; }
+      // single game moved from half props to the favourite's star on 15 Dec 2026 (owner: "Single - agree to change to fav's star")
+      if (br === "single" && !store.get("single_primary_v2")) { store.set("single_primary_v2", "1"); saved = null; }
       applyMethod([...$("method").options].some((o) => o.value === saved && !o.disabled) ? saved : primaryMethod());
     } else { renderPlayers(); renderMethodLine(); }
     fillBuildPick(s.builds);
@@ -1145,7 +1147,7 @@ function bracketKey() {
 // calibrated, set 24 Oct, level with it and ahead on the slates since, F130)
 // one method for every multi-game slate size from 7 Dec 2026 (owner: "Ok", on F136: picking a method by slate size did
 // no better than one method for all): 3-4 games back to Half props, blowouts down
-const PRIMARY = { single: "sghalf", multi2f: "halfbl", multi34s: "halfbl", multi: "halfbl", multi9: "halfbl" };
+const PRIMARY = { single: "sgfav", multi2f: "halfbl", multi34s: "halfbl", multi: "halfbl", multi9: "halfbl" };
 const BRACKET_WORDS = { single: "single-game slates", multi2f: "2-game slates", multi34s: "3-4 game slates", multi: "5-8 game slates", multi9: "9+ game slates" };
 function primaryMethod() { return PRIMARY[bracketKey()]; }
 function methodName(k) { return k === "fit" ? FIT_NAME[{ multi2f: "fit23", multi9: "fit7b" }[bracketKey()] || fitChoice()] : METHODS[k].name; }
@@ -2039,7 +2041,7 @@ function trending(r7, x, size, single, span, games, fee) {
   const buckets = single ? ["single"] : ["2", "3-4", "5-8", "9+"].filter((b) => size === "all" || b === size);
   const isMix = (m) => /^\d+\/\d+\/\d+$/.test(m) && m !== "33/33/33";
   const what = single ? "Single game" : games ? `${games}-game slates` : size === "all" ? "Multi-game, every size" : { "2": "2-game slates", "3-4": "3–4 game slates", "5-8": "5–8 game slates", "9+": "9+ game slates" }[size];
-  const prim = buckets.length === 1 ? { single: "sghalf", "2": "halfbl", "3-4": "halfbl", "5-8": "halfbl", "9+": "halfbl" }[buckets[0]] : null;
+  const prim = buckets.length === 1 ? { single: "propscal_fav", "2": "halfbl", "3-4": "halfbl", "5-8": "halfbl", "9+": "halfbl" }[buckets[0]] : null;
   const name = (z) => (z.mix === prim ? "★ " : "") + boardName(z.mix);
   // the board's own columns and formats: profit, ROI, profitable (owner, 30 Nov 2026: "also show profit figure")
   const usd = (v) => (v < 0 ? "−" : "") + "$" + Math.abs(v).toFixed(0);
@@ -2188,7 +2190,7 @@ function insights(r, x, size, single) {
   const sure = slates >= 40 ? "Enough slates to act on (40+)." : `${slates} of 40 slates graded: a lean, not proof yet.`;
   // the summary (owner, 30 Nov 2026: "A lot of text at the top ... A summary is fine"): each slate size's primary
   // method at each fee; the longer read (going well, not going well, the sources alone, blends) folds away under it
-  const PRIM = { single: "sghalf", "2": "halfbl", "3-4": "halfbl", "5-8": "halfbl", "9+": "halfbl" };
+  const PRIM = { single: "propscal_fav", "2": "halfbl", "3-4": "halfbl", "5-8": "halfbl", "9+": "halfbl" };
   const BN = { single: "Single game", "2": "2 games", "3-4": "3–4 games", "5-8": "5–8 games", "9+": "9+ games" };
   const feeCell = (b, fee) => {
     const z = (r.mixes || []).filter((m) => +m.k === x && m.mix === PRIM[b] && m.bucket === b && +m.fee === fee).reduce((t, m) => ({ cost: t.cost + m.cost, won: t.won + m.won, contests: t.contests + m.contests }), { cost: 0, won: 0, contests: 0 });
