@@ -272,6 +272,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0}
         </div>
       <div class="row small" id="mcustom"><span>Or from</span><input type="date" id="mfrom" style="width:auto" aria-label="From"><span>to</span><input type="date" id="mto" style="width:auto" aria-label="To"></div>
       <div class="row small"><span>Slate size:</span><button class="mk sz on" data-b="all">All</button><button class="mk sz" data-b="single">Single game</button><button class="mk sz" data-b="2">2 games</button><button class="mk sz" data-b="3-4">3–4 games</button><button class="mk sz" data-b="5-8">5–8 games</button><button class="mk sz" data-b="9+">9+ games</button></div>
+      <div class="row small"><span>Contests:</span><button class="mk kd on" data-k="">Main and late</button><button class="mk kd" data-k="main">Main only</button><button class="mk kd" data-k="late">Late only</button><span class="mute">main = 400+ entries</span></div>
       <div class="row small"><span>Exact slate:</span><select id="mgames" style="width:auto;max-width:100%" title="One slate size exactly, such as every 5-game slate"><option value="0">Any number of games</option></select></div>
       <div class="row small"><span>Teams per contest:</span><button class="mk nq" data-n="15">15</button><button class="mk nq" data-n="10">10</button><button class="mk nq" data-n="5">5</button><button class="mk nq" data-n="1">1</button><label class="chk">or <input id="nteams" type="number" min="1" max="15" value="10" style="width:60px"></label><label class="chk"><input id="allmixes" type="checkbox"> show all 67 mixes</label></div>
       <div id="results">Open this tab to load.</div>
@@ -403,6 +404,9 @@ const MEASURE_API = "https://gpupsgkyyldqyfemtjml.supabase.co/functions/v1/dfs-m
 // the Methods tab's returns come from their own small function (12 Dec 2026)
 const METHODS_API = "https://gpupsgkyyldqyfemtjml.supabase.co/functions/v1/dfs-methods";
 async function api(path, opts = {}) {
+  // main or late contests only (owner, 15 Dec 2026: "I've selected 2 games in measurement but it doesn't give me a main vs early /
+  // late breakdown option?"): every Measurement read on the tab carries the choice
+  if (/^\/(results|pnl|bestteam)(\?|$)/.test(path) && S.tab === "measure" && S.measureKind) path += (path.includes("?") ? "&" : "?") + "kind=" + S.measureKind;
   const r = await fetch((/^\/methods(\?|$)/.test(path) ? METHODS_API : /^\/(results|pnl|bestteam)(\?|$)/.test(path) ? MEASURE_API : API) + "/api" + path, { ...opts, headers: { ...(opts.headers || {}), "x-app-pin": store.get("dfs_pin") || "", "x-app-user": store.get("dfs_name") || "Dale", "content-type": "application/json" } });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && j.reason === "bad_pin") { store.set("dfs_pin", null); refreshSession(); }
@@ -1896,7 +1900,7 @@ async function loadMeasure() {
         if (m.best && (!z.best || parseInt(m.best) < parseInt(z.best))) z.best = m.best;
       }
       const rows = Object.values(sum).map((m) => ({ ...m, slates: Object.values(m.sl).reduce((a, b) => a + b, 0), roi: m.cost ? m.won / m.cost - 1 : null })).sort((a, b) => (b.roi ?? -9) - (a.roi ?? -9));
-      html += `<h2 style="margin-top:16px">${single ? "Single game (captain)" : "Multi-game" + (games ? `, ${games}-game slates` : size === "all" ? "" : ", " + SIZES[size])} ROI <span class="small mute">${period}</span></h2>`;
+      html += `<h2 style="margin-top:16px">${single ? "Single game (captain)" : "Multi-game" + (games ? `, ${games}-game slates` : size === "all" ? "" : ", " + SIZES[size])}${S.measureKind ? (S.measureKind === "main" ? ", main contests" : ", late contests") : ""} ROI <span class="small mute">${period}</span></h2>`;
       html += all ? `<h3 style="margin-top:8px">Every contest, every fee <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest, pooled at $1 an entry; more data, not the deciding line</span></h3>`
         : `<h3 style="margin-top:8px">$${fee} contests${fee === 15 ? " (decide)" : ""} <span class="small mute">${x} team${x > 1 ? "s" : ""} per contest, $${fee * x} a contest</span></h3>`;
       // only contests that allowed x teams per person count (owner, 20 Oct 2026)
@@ -2346,6 +2350,8 @@ document.querySelectorAll(".feetab").forEach((b) => b.onclick = () => { S.measur
 // one-tap team counts (owner, 19 Oct 2026: "entering 15 teams vs entering 10 teams")
 document.querySelectorAll(".nq").forEach((b) => b.onclick = () => { $("nteams").value = b.dataset.n; loadMeasure(); });
 document.querySelectorAll(".sz").forEach((b) => b.onclick = () => { S.measureSize = b.dataset.b; $("mgames").value = "0"; loadMeasure(); });
+document.querySelectorAll(".kd").forEach((b) => b.onclick = () => {
+  S.measureKind = b.dataset.k; document.querySelectorAll(".kd").forEach((x) => x.classList.toggle("on", x === b)); loadMeasure(); });
 function markNq() { document.querySelectorAll(".nq").forEach((b) => b.classList.toggle("on", b.dataset.n === String(+$("nteams").value))); }
 
 // ── swaps ───────────────────────────────────────────────────────────────
