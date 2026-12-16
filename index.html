@@ -1120,7 +1120,8 @@ const METHODS = {
   // the post-slate report price them on fit23's number. Not a primary.
   propsval5: { name: "Grid recipe (propsval5)", multi: 1, line: "The recipe the 8 Dec grid found: bookmaker props in full (the three sources scaled to them for players the books do not price), players in a 10+ spread game down 5%, 3 of the five best values in every team, ten teams differing by 5. It led the 9+ game slates on the scorecard; on smaller slates it did nothing special. In Measurement as propsval5. Not a primary: your call on the night." },
   fit23: { name: "2-3 games model (fit23)", multi: 1, line: "The 2-3 games model whatever the size of the slate (on a 4+ game slate the Slate-size model would use another model). Fitted to 20 Oct-10 Nov's 2-3 game $15 contests; on the 2-game slates after it was fitted it was clearly behind Half props, blowouts down. Not a primary: your call on the night." },
-  stud: { hidden: 1, name: "Stud method", multi: 1, line: "" },
+  // back on the Build list (owner, 16 Dec 2026: "Can you re-add the studs-core option in the dropdown of build?"); not a primary
+  stud: { name: "Stud method (studcore)", multi: 1, line: "On a stud night (the slate's highest total is also close, spread under 5.5) every team holds 2+ of that game's four studs and 3+ of the slate's five best values, on Props calibrated; any other night it is the plain Props calibrated build. Measurement's studcore, graded on stud nights only. Not a primary: your call on the night." },
   halfbl: { name: "Half props, blowouts down", multi: 1, line: "Half the bookmaker number, half the three sources scaled to it; players in a game with a spread of 10+ marked down 5%; ten plain teams differing by 3. The best build from 1 November that wasn't fitted to the season (+67% on the $15 contests on paper, 20 Oct-21 Nov, paid as the full field pays); in Measurement as halfbl (its test is the nights from 22 Nov)." },
   raw8: { hidden: 1, name: "Raw props, max 8 of 10 teams a player", multi: 1, line: "Bookmaker props where priced, the even split of the three sources for the rest; no player in more than 8 teams." },
   sghalf: { name: "Single game: half props", single: 1, line: "" },
@@ -1582,7 +1583,7 @@ const METHOD_INFO = [
     built: "A challenger to the primary: fewer nights where one star sinks all ten.", weak: "Fewer dead nights on paper, but not more top finishes." },
   // multi-game, the slate-size models
   // multi-game, other builds
-  { id: "stud", mix: "studcore", kind: "multi", grp: "other", since: "2026-11-04", k: 10, tag: "stud method, graded on stud nights only",
+  { id: "stud", mix: "studcore", kind: "multi", grp: "build", since: "2026-11-04", k: 10, tag: "stud method, graded on stud nights only",
     what: "On a stud night (the slate's highest-total game is also close) every team holds two of that game's four dearest players and three of the slate's five best values. Graded on stud nights only (owner, 14 Dec): on other nights it would be Props calibrated, so its record is the stud nights' record.",
     number: MI_BOOKS, rule: "Stud nights only: 2 of the top game's four dearest and 3 of the five best values in every team", spread: MI_T10,
     built: "Nights when the top-total game's spread is under 5.5 (4.5 before 3 Dec).", weak: "On stud nights since its rule was set (4 Nov): in profit on 3 of 19 $15 contests against 7 for Half props, blowouts down; its lead since 22 Nov is one contest." },
