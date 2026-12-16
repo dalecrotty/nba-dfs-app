@@ -943,6 +943,14 @@ $("build").onclick = async () => {
       base.require = [...(base.require || []), { ids: cheap, k: 1 }];
       base.atMost = [{ ids: new Set(pool.filter((p) => p.salary < MID_DUD).map((p) => p.i)), k: 1 }];
     }
+    // Studs and Duds (owner, 14 Dec 2026, rebuilt rule; Build option 16 Dec): 3+ players $15k+ and 4+ at $7k or under in
+    // every team, the other two any price (Measurement's studsduds, band "sd3")
+    if (!rules.captain && !fit && $("method").value === "studsduds") {
+      const studs = new Set(pool.filter((p) => p.salary >= SD_STUD && !banned.has(p.i)).map((p) => p.i));
+      const duds = new Set(pool.filter((p) => p.salary <= SD_DUD && !banned.has(p.i)).map((p) => p.i));
+      if (studs.size < 3 || duds.size < 4) throw new Error("Studs and Duds: fewer than three $15k+ players or four at $7k or under on this slate");
+      base.require = [...(base.require || []), { ids: studs, k: 3 }, { ids: duds, k: 4 }];
+    }
     if (capRule) base.capBanned = capRule.banned;
     // star cover (owner, 27 Nov 2026, 3-4 game slates; research/a99.py "stars"): each position's two best by the number,
     // each in 2+ teams (1 if fewer than 8); team 1 is the plain best, each later team takes the best uncovered star that fits
@@ -1126,7 +1134,9 @@ const METHODS = {
   raw8: { hidden: 1, name: "Raw props, max 8 of 10 teams a player", multi: 1, line: "Bookmaker props where priced, the even split of the three sources for the rest; no player in more than 8 teams." },
   sghalf: { name: "Single game: half props", single: 1, line: "" },
   // the two single-game captain rules Measurement grades (amendments 9-10), as builds (owner, 5 Dec 2026: "Both")
-  midtier: { hidden: 1, name: "Midtier madness", multi: 1, line: "Half props, blowouts down's number and teams, with one rule on prices: exactly one player under $8k, the other eight $8k to $14k (nobody dearer). Measurement's midtier: on the season's 49 slates clearly behind Half props, blowouts down on every measure at both fees (field beaten at $15 45% against 63%, teams cashing 2.3 against 4.2), most on 2-game slates, where the rule costs the most projected points (F121). Added as a choice on the owner's word, 6 Dec 2026; not a primary." },
+  // midtier and studsduds on the Build list (owner, 16 Dec 2026: "Can you also add studsduds and midtier madness in build options?")
+  midtier: { name: "Midtier madness", multi: 1, line: "Half props, blowouts down's number and teams, with one rule on prices: exactly one player under $8k, the other eight $8k to $14k (nobody dearer). Measurement's midtier: on the season's 49 slates clearly behind Half props, blowouts down on every measure at both fees (field beaten at $15 45% against 63%, teams cashing 2.3 against 4.2), most on 2-game slates, where the rule costs the most projected points (F121). Added as a choice on the owner's word, 6 Dec 2026; not a primary." },
+  studsduds: { name: "Studs and Duds", multi: 1, line: "Half props, blowouts down's number, ten teams differing by 3, with one rule on prices: every team holds 3+ players at $15k or more and 4+ at $7k or under; the other two spots any price. Measurement's studsduds, rebuilt 14 Dec; its own record starts on the 15 Dec slate (the nights before are hindsight for the $15k line). Not a primary: your call on the night." },
   sgc6: { name: "Single game: captain from the top 6", single: 1, line: "Props calibrated; the captain must be one of the six highest projected (no bench captain). Measurement's propscal_c6: 27 single-game contests to 3 Dec at 5 teams, $15 −18%, $2 +7%." },
   sgfav: { name: "Single game: favourite's star captain", single: 1, line: "Props calibrated; the captain is the highest-projected player on the bookies' favourite (no build on a pick'em or before the line is posted). Measurement's propscal_fav: 27 single-game contests to 3 Dec at 5 teams, $15 +25%, $2 +57%." },
   // the favourite's star with the other five spots tighter (owner, 11 Dec 2026, on F164: "That is something to act on. It's a
@@ -1192,6 +1202,7 @@ function renderSpec() {
     else if (pm === "share") nums.push(`${S.propShare ?? 50}% bookmaker props, ${100 - (S.propShare ?? 50)}% ${src} scaled to the props`);
     else nums.push(`Half bookmaker props, half ${src} scaled to the props`);
     if (pm === "halfbl" || (pm === "share" && S.shareBl)) nums.push("Players in a game with a spread of 10+ marked down 5%." + blowoutLine());
+    if (!cap && m === "studsduds") rules.push(`3+ players at $${SD_STUD / 1000}k or more and 4+ at $${SD_DUD / 1000}k or under in every team; the other two any price`);
     if (!cap && m === "midtier") rules.push(`Exactly one player under $${MID_DUD / 1000}k, the other eight $${MID_DUD / 1000}k to $${MID_TOP / 1000}k: nobody dearer`);
     if (cap && m === "sgc6") rules.push("The captain is one of the six highest projected (no bench captain)");
     if (cap && (m === "sgfav" || m === "sgfav2")) { const g = (S.slate.games || [])[0]; rules.push(g && g.spread != null && +g.spread !== 0 ? `The captain is the favourite's (${code(g.spread < 0 ? g.home : g.away)}) highest-projected player, in every team` : "The captain is the favourite's highest-projected player (no line yet, or a pick'em: it won't build)"); }
@@ -1325,7 +1336,7 @@ function applyMethod(m) {
   $("fitmode").checked = m === "fit" || !!FIT_METHOD[m]; $("fitpick").value = FIT_METHOD[m] || "auto";
   if (m !== "custom") {
     setMix(33, 33, 33);
-    $("propsmode").value = m === "raw8" ? "raw" : m === "sghalf" ? "half" : m === "halfbl" || m === "midtier" ? "halfbl" : "cal";
+    $("propsmode").value = m === "raw8" ? "raw" : m === "sghalf" ? "half" : m === "halfbl" || m === "midtier" || m === "studsduds" ? "halfbl" : "cal";
     setAdjust(stdOf(m));          // its standard spread; an edit never carries from one method to the next
   }
   remix(); renderMarks(); renderStudLine(); renderFitLine(); renderSgLine(); renderMethodLine(); renderEnterLine();
@@ -1334,6 +1345,7 @@ function applyMethod(m) {
 // projected on the build's own numbers; sgfav: anyone but the highest projected on the favourite (home when the home spread
 // is negative), none on a pick'em or before the line is in
 const MID_DUD = 8000, MID_TOP = 14000;     // mixgrade.DUD_MAX, MID_MAX
+const SD_STUD = 15000, SD_DUD = 7000;      // mixgrade.STUD3_MIN, DUD3_MAX (studsduds: 3+ studs, 4+ duds)
 function captainRule(m, pool) {
   if (m === "sgc6") {
     const top = new Set([...pool].filter((p) => p.mean > 0).sort((a, b) => b.mean - a.mean).slice(0, 6).map((p) => p.i));
@@ -1587,10 +1599,10 @@ const METHOD_INFO = [
     what: "On a stud night (the slate's highest-total game is also close) every team holds two of that game's four dearest players and three of the slate's five best values. Graded on stud nights only (owner, 14 Dec): on other nights it would be Props calibrated, so its record is the stud nights' record.",
     number: MI_BOOKS, rule: "Stud nights only: 2 of the top game's four dearest and 3 of the five best values in every team", spread: MI_T10,
     built: "Nights when the top-total game's spread is under 5.5 (4.5 before 3 Dec).", weak: "On stud nights since its rule was set (4 Nov): in profit on 3 of 19 $15 contests against 7 for Half props, blowouts down; its lead since 22 Nov is one contest." },
-  { id: "midtier", mix: "midtier", kind: "multi", grp: "other", since: "2026-10-20", k: 10, tag: "Midtier madness: one under $8k, eight $8k-$14k",
+  { id: "midtier", mix: "midtier", kind: "multi", grp: "build", since: "2026-10-20", k: 10, tag: "Midtier madness: one under $8k, eight $8k-$14k",
     what: "Half props, blowouts down's number with a price rule: exactly one player under $8k and the other eight between $8k and $14k. A team the rule can't hold isn't built.", number: MI_HALF,
     rule: MI_BLOW + "; one player under $8k, eight $8k-$14k", spread: MI_T10, built: "Your build of 1 Dec. No setting came from a result, so the whole season counts.", weak: "Clearly behind the primary on every measure over the season." },
-  { id: "studsduds", mix: "studsduds", kind: "multi", grp: "other", since: "2026-12-15", k: 10, tag: "Studs and Duds: 3 studs $15k+, 4 duds $7k or under, 2 floaters",
+  { id: "studsduds", mix: "studsduds", kind: "multi", grp: "build", since: "2026-12-15", k: 10, tag: "Studs and Duds: 3 studs $15k+, 4 duds $7k or under, 2 floaters",
     what: "Every team holds at least three players priced $15k+ and at least four at $7,000 or under; the other two spots can be any price. Rebuilt on 14 Dec from the first version (every player $15k+ or $8k and under), which returned $0.57 a dollar at $15.",
     number: MI_HALF, rule: MI_BLOW + "; 3+ players $15k+ and 4+ at $7k or under in every team", spread: MI_T10,
     built: "Your stars-and-scrubs idea, with the stud line at $15k so it builds on 2-game slates.", weak: "Graded over the season on 14 Dec, so the nights before 15 Dec are hindsight for the $15k line; its own record starts on the 15 Dec slate." },
@@ -1650,7 +1662,7 @@ const METHOD_GROUPS = [["build", "In the Build list"], ["chal", "Challengers to 
 const METHOD_SIZES = { multi: [["2-main", "2 games, main"], ["2-late", "2 games, late"], ["3-4", "3-4 games"], ["5-8", "5-8 games"], ["9+", "9+ games"]],
                        single: [["single-main", "Single game, main"], ["single-late", "Single game, late"]] };
 const METHOD_THIN = 20;      // contests at a slate size before a figure is more than a hint
-function methodName(m) { return METHODS[m.id] && !/^[ms]_/.test(m.id) ? METHODS[m.id].name.replace(/^Single game: /, "").replace(/^./, (c) => c.toUpperCase()) : m.name || ""; }
+function methodCardName(m) { return METHODS[m.id] && !/^[ms]_/.test(m.id) ? METHODS[m.id].name.replace(/^Single game: /, "").replace(/^./, (c) => c.toUpperCase()) : m.name || ""; }
 function methodSpread(m) {
   if (m.spread) return m.spread;
   const c = FIT_METHOD[m.id] ? FIT[FIT_METHOD[m.id]] : null;
@@ -1669,7 +1681,7 @@ function renderMethods(rows) {
       const a = by.get(`${m.mix}|15|${sz}`), b = by.get(`${m.mix}|2|${sz}`), n = Math.max(a ? a.contests : 0, b ? b.contests : 0);
       return `<tr><td class="l">${label}</td>${cell(a)}${cell(b)}<td class="${n < METHOD_THIN ? "few" : ""}">${n || "none yet"}</td></tr>`;
     }).join("");
-    const name = methodName(m) || m.mix, shown = /^[ms]_/.test(m.id) || !METHODS[m.id] ? `<b>${m.mix}</b>` : `<b>${name}</b>`;
+    const name = methodCardName(m) || m.mix, shown = /^[ms]_/.test(m.id) || !METHODS[m.id] ? `<b>${m.mix}</b>` : `<b>${name}</b>`;
     return `<details class="mcard" id="mi_${m.id}"${open.has("mi_" + m.id) ? " open" : ""}>
       <summary><span class="mt">${shown}${prim.has(m.id) ? ` <span class="pripill">Primary</span>` : ""}<span class="msub">${m.tag}${shown.includes(m.mix) ? "" : ` · ${m.mix}`}</span></span></summary>
       <div class="mbody">
